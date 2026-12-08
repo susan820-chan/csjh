@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>中等教檢國文特訓｜形似字 × 易錯成語（20 單元＋AI 自動擴充）</title>
+    <title>國文特訓｜形似字 × 易錯成語（20 單元＋AI 自動擴充）</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts -->
@@ -86,7 +86,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">中等教檢國文特訓</h1>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">國文特訓</h1>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">AI 自動擴充</span>
                         </div>
                         <p class="text-xs text-slate-500">弱項專攻：形似字辨析 × 易錯成語（內建 20 單元，複習完自動加開）</p>
@@ -156,7 +156,7 @@
                 </div>
                 <div class="flex-1">
                     <h3 class="font-bold text-base">AI 正在為你量身打造全新複習單元...</h3>
-                    <p id="ai-generating-subtext" class="text-xs sm:text-sm text-indigo-100 mt-0.5">正在避開已出現的字詞，挑選中等教檢高頻形似字與易錯成語並編寫過關測驗。</p>
+                    <p id="ai-generating-subtext" class="text-xs sm:text-sm text-indigo-100 mt-0.5">正在避開已出現的字詞，挑選中等高頻形似字與易錯成語並編寫過關測驗。</p>
                 </div>
                 <div class="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></div>
             </div>
@@ -173,7 +173,7 @@
                         <span>🚀</span> 題庫不夠刷？AI 隨時幫你出新單元！
                     </h3>
                     <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                        當你把目前的單元都過關後，系統會自動呼叫 AI 產生第 21、22…單元；你也可以隨時點擊右側按鈕，立刻請 AI 出新的教檢弱項特訓單元。
+                        當你把目前的單元都過關後，系統會自動呼叫 AI 產生第 21、22…單元；你也可以隨時點擊右側按鈕，立刻請 AI 出新的弱項特訓單元。
                     </p>
                 </div>
                 <button onclick="triggerAIGenerateUnit(false)" class="px-5 py-3 rounded-xl bg-white text-indigo-900 font-bold text-sm hover:bg-indigo-50 transition-all shrink-0 shadow-sm active:scale-95">
@@ -297,7 +297,7 @@
         <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-rose-50/50">
                 <div>
-                    <h3 class="font-bold text-lg text-slate-900">📌 教檢弱項錯題本</h3>
+                    <h3 class="font-bold text-lg text-slate-900">📌 弱項錯題本</h3>
                     <p class="text-xs text-slate-500">AI 自動出新單元時，也會優先參考這裡的錯題類型來加強訓練！</p>
                 </div>
                 <button onclick="closeMistakesModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 transition-colors">✕</button>
@@ -393,7 +393,7 @@
         let db = null;
         let currentUser = null;
 
-        /* ==================== 內建 20 個中等教檢高頻單元 ==================== */
+        /* ==================== 內建 20 個中等高頻單元 ==================== */
         const BASE_UNITS = [
             {
                 id: 1, type: 'confusable', isAI: false,
@@ -484,7 +484,7 @@
                 title: '高頻混用：籍藉、即既、厲勵、戴帶',
                 items: [
                     { term: '狼藉／書籍／慰藉', wrong: '狼籍／書藉／慰籍', explanation: '「籍」從竹，指書冊、名冊（如戶籍、典籍）；「藉」從艸，指墊襯、憑依、凌亂（如狼藉、慰藉）。', example: '看著滿桌狼藉的考卷，朋友的一句鼓勵成了他最大的慰藉。' },
-                    { term: '既往不咎／一觸即發', wrong: '即往不咎／一觸既發', explanation: '「既」指已經（過去）；「即」指就、立刻（當下或將來，如立即、即使）。', example: '既然已經決定報考教檢，就應立即展開複習計畫。' },
+                    { term: '既往不咎／一觸即發', wrong: '即往不咎／一觸既發', explanation: '「既」指已經（過去）；「即」指就、立刻（當下或將來，如立即、即使）。', example: '既然已經決定報考，就應立即展開複習計畫。' },
                     { term: '厲行／勉勵／嚴厲', wrong: '勵行／勉厲／嚴勵', explanation: '「厲」從厂，指嚴格、猛烈、磨礪（如厲行節約、變本加厲）；「勵」從力，指勸勉（如激勵、獎勵）。', example: '校長一方面厲行校園安全措施，一方面也勉勵學生勇於嘗試。' },
                     { term: '披星戴月／愛戴', wrong: '披星帶月／愛帶', explanation: '「戴」指加在頭面身上或擁護（如戴帽、感恩戴德）；「帶」指隨身攜帶或帶領（如攜帶）。', example: '這位深受學生愛戴的老師，總是披星戴月地備課。' }
                 ],
@@ -497,7 +497,7 @@
                 id: 8, type: 'idiom', isAI: false,
                 title: '易錯成語：釜斧、川穿、及急、墨默',
                 items: [
-                    { term: '破釜沉舟', wrong: '破斧沉舟', explanation: '「釜」（ㄈㄨˇ）指古代煮飯的鍋子，打破鍋子、沉掉船隻以示決心；不可寫成斧頭的「斧」。', example: '他辭掉兼職工作，抱著破釜沉舟的決心全力衝刺教檢。' },
+                    { term: '破釜沉舟', wrong: '破斧沉舟', explanation: '「釜」（ㄈㄨˇ）指古代煮飯的鍋子，打破鍋子、沉掉船隻以示決心；不可寫成斧頭的「斧」。', example: '他辭掉兼職工作，抱著破釜沉舟的決心全力衝刺。' },
                     { term: '川流不息', wrong: '穿流不息', explanation: '「川」指河流，形容行人、車馬像河水一樣連續不斷地流動；不是穿透的「穿」。', example: '考場外家長與考生川流不息，氣氛既緊張又充滿期待。' },
                     { term: '迫不及待', wrong: '迫不急待', explanation: '「及」指來得及，意指緊迫得來不及等待；不可誤寫為著急的「急」。', example: '放榜當天，考生們迫不及待地輸入准考證號碼查詢成績。' },
                     { term: '墨守成規', wrong: '默守成規', explanation: '源自墨子善於守城，「墨」指墨子，後比喻拘泥於舊習不知變通；不是沉默的「默」。', example: '面對十二年國教素養導向趨勢，教學絕不能墨守成規。' }
@@ -542,7 +542,7 @@
                     { term: '弊端／敝校／斃命', wrong: '敝端／弊校／弊命', explanation: '「弊」從廾（害處、作假，如舞弊）；「敝」從攴（破舊、自稱謙詞，如敝人）；「斃」從死（死亡，如坐以待斃）。', example: '我們不能坐以待斃，必須徹底檢討制度的弊端。' },
                     { term: '掣肘／真摯', wrong: '摯肘／真掣', explanation: '「掣」（ㄔㄜˋ）從手，指拉住、牽制（如風馳電掣）；「摯」（ㄓˋ）從手，指誠懇（如誠摯）。', example: '在團隊合作中，成員間應以真摯的態度互信，切忌互相掣肘。' },
                     { term: '玷污／沾光', wrong: '沾污／玷光', explanation: '「玷」（ㄉㄧㄢˋ）從玉，指白玉上的污點（如白圭之玷）；「沾」（ㄓㄢ）從水，指浸濕、蒙受好處。', example: '身為教育工作者，應潔身自愛，絕不做出玷污師道的事。' },
-                    { term: '慷慨／大概／氣概', wrong: '慷概／大慨／氣慨', explanation: '「慨」從心，指情緒激動、大方（如感慨、慷慨）；「概」從木，指大略、風度（如梗概、一概而論）。', example: '他慷慨分享了自己的教檢上榜筆記，展現出令人敬佩的氣概。' }
+                    { term: '慷慨／大概／氣概', wrong: '慷概／大慨／氣慨', explanation: '「慨」從心，指情緒激動、大方（如感慨、慷慨）；「概」從木，指大略、風度（如梗概、一概而論）。', example: '他慷慨分享了自己的上榜筆記，展現出令人敬佩的氣概。' }
                 ],
                 quiz: [
                     { q: '下列詞語中，何者用字「完全正確」？', options: ['坐以待弊', '互相摯肘', '玷污名聲', '英雄氣慨'], answer: 2, explain: '正確寫法：坐以待斃（死部）、互相掣肘、玷污（玉部）、英雄氣概（木部）。' },
@@ -582,7 +582,7 @@
                 title: '易錯成語：膾炙、良莠、稂莠、蔚為',
                 items: [
                     { term: '膾炙人口', wrong: '燴炙人口', explanation: '「膾」（ㄎㄨㄞˋ）從肉（月），指切細的生魚或生肉；「炙」指烤肉，比喻好詩文或事物為眾人稱頌；非火部的「燴」。', example: '蘇軾的《赤壁賦》文情並茂，是千古膾炙人口的名篇。' },
-                    { term: '良莠不齊', wrong: '良秀不齊', explanation: '「莠」（ㄧㄡˇ）從艸，指像禾苗的狗尾草，比喻好壞混雜在一起；不可寫成優秀的「秀」。', example: '網路上的教檢整理資料良莠不齊，務必核對官方命題大綱。' },
+                    { term: '良莠不齊', wrong: '良秀不齊', explanation: '「莠」（ㄧㄡˇ）從艸，指像禾苗的狗尾草，比喻好壞混雜在一起；不可寫成優秀的「秀」。', example: '網路上的整理資料良莠不齊，務必核對官方命題大綱。' },
                     { term: '不稂不莠', wrong: '不狼不秀', explanation: '「稂」（ㄌㄤˊ）與「莠」皆為田間雜草，原指禾苗長得好沒雜草，後轉為比喻人不成材、毫無用處。', example: '他整天遊手好閒、不稂不莠，讓家人憂心不已。' },
                     { term: '蔚為奇觀', wrong: '尉為奇觀', explanation: '「蔚」（ㄨㄟˋ）從艸，指草木茂盛、聚集形成盛大景象（如蔚為風潮）；不是軍官「尉」。', example: '數位學習工具結合互動測驗，近年在教育界已蔚為風潮。' }
                 ],
@@ -611,7 +611,7 @@
                 items: [
                     { term: '怙惡不悛', wrong: '怙惡不俊', explanation: '「怙」（ㄏㄨˋ）指依靠，「悛」（ㄑㄩㄢ）從心，指悔改；意指堅持作惡、不知悔改。', example: '對於一再違反校規又怙惡不悛的行為，應結合輔導與管教雙管齊下。' },
                     { term: '剛愎自用', wrong: '剛復自用', explanation: '「愎」（ㄅㄧˋ）從心，指倔強固執；意指性情固執、自以為是，不聽他人勸告。', example: '領導者若剛愎自用，團隊很快就會失去凝聚力。' },
-                    { term: '未雨綢繆', wrong: '未雨稠繆', explanation: '「綢繆」（ㄔㄡˊ ㄇㄡˊ）皆從糸，原指鳥在天雨前先以絲草修補巢穴，比喻事先做好準備。', example: '大三就開始蒐集教檢考古題，正是未雨綢繆的明智之舉。' },
+                    { term: '未雨綢繆', wrong: '未雨稠繆', explanation: '「綢繆」（ㄔㄡˊ ㄇㄡˊ）皆從糸，原指鳥在天雨前先以絲草修補巢穴，比喻事先做好準備。', example: '大三就開始蒐集考古題，正是未雨綢繆的明智之舉。' },
                     { term: '罄其所有', wrong: '馨其所有', explanation: '「罄」為用盡、竭盡之意（如告罄、室如懸罄），意指傾盡自己全部所有。', example: '他罄其所有心力投入教學研究，終於獲得師鐸獎肯定。' }
                 ],
                 quiz: [
@@ -623,7 +623,7 @@
                 id: 17, type: 'confusable', isAI: false,
                 title: '草字頭與竹字頭：荼茶、蓬篷、寥廖、籍籃',
                 items: [
-                    { term: '如火如荼／塗炭', wrong: '如火如茶／荼炭', explanation: '「荼」（ㄊㄨˊ）指茅草白花，原形容軍容盛大，現形容氣勢旺盛（不可寫成「茶」）；「生靈塗炭」的塗為泥沼。', example: '全國教檢衝刺營的籌備工作正如火如荼地展開。' },
+                    { term: '如火如荼／塗炭', wrong: '如火如茶／荼炭', explanation: '「荼」（ㄊㄨˊ）指茅草白花，原形容軍容盛大，現形容氣勢旺盛（不可寫成「茶」）；「生靈塗炭」的塗為泥沼。', example: '全國衝刺營的籌備工作正如火如荼地展開。' },
                     { term: '蓬勃／帳篷', wrong: '篷勃／帳蓬', explanation: '「蓬」從艸，指草木茂盛、飛散（如蓬蓽生輝、朝氣蓬勃）；「篷」從竹，指遮蔽風雨的設備（如船篷、帳篷）。', example: '這群青年教師朝氣蓬勃，為校園注入全新活力。' },
                     { term: '寥寥無幾／寂寥', wrong: '廖廖無幾／寂廖', explanation: '「寥」（ㄌㄧㄠˊ）從宀，指稀少、空曠寂靜（如寥若晨星）；「廖」從广，為姓氏。', example: '這道古文陷阱題難度極高，全班答對的人寥寥無幾。' },
                     { term: '藍圖／籃球／襤褸', wrong: '籃圖／藍球／藍褸', explanation: '「藍」從艸（顏色、計畫藍圖）；「籃」從竹（竹編器具）；「襤」從衣（破舊衣服，如篳路藍縷多作藍，衣衫襤褸作襤）。', example: '我們先繪製好複習藍圖，再逐步將每個弱項擊破。' }
@@ -663,7 +663,7 @@
             },
             {
                 id: 20, type: 'idiom', isAI: false,
-                title: '教檢壓軸成語：宵旰、鶴唳、繼晷、莘莘',
+                title: '壓軸成語：宵旰、鶴唳、繼晷、莘莘',
                 items: [
                     { term: '宵衣旰食', wrong: '霄衣旰食', explanation: '「宵」指夜晚（天未亮就穿衣），「旰」（ㄍㄢˋ）從日，指天晚（天黑才吃飯），形容勤於政事；不可寫成雲霄的「霄」。', example: '為推動偏鄉教育平權，許多熱血校長多年來宵衣旰食、奔走募資。' },
                     { term: '風聲鶴唳', wrong: '風聲鶴淚', explanation: '「唳」（ㄌㄧˋ）從口，指鶴鳴叫聲，形容潰敗驚慌時連風聲和鶴叫都以為是追兵；非眼淚的「淚」。', example: '考前切勿因為網路謠言而風聲鶴唳，穩住步調最重要。' },
@@ -1415,7 +1415,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `教檢國文特訓備份_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `國文特訓備份_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('📦 備份檔案已下載', '換裝置時點擊「匯入學習進度」即可還原所有紀錄與 AI 單元。', 'success');
@@ -1563,7 +1563,7 @@ ${recentMistakeHints ? `考生近期易錯單元參考：${recentMistakeHints}�
   ],
   "quiz": [
     {
-      "q": "符合中等教檢風格的單選題題幹",
+      "q": "符合中等風格的單選題題幹",
       "options": ["選項A", "選項B", "選項C", "選項D"],
       "answer": 0,
       "explain": "清楚說明正確答案與其他選項錯字解析"
@@ -1571,7 +1571,7 @@ ${recentMistakeHints ? `考生近期易錯單元參考：${recentMistakeHints}�
   ]
 }
 要求：
-1. items 必須剛好 4 組，每組都是真實中等教檢高頻易錯字詞。
+1. items 必須剛好 4 組，每組都是真實中等高頻易錯字詞。
 2. quiz 必須剛好 2 題，每題 options 必須剛好 4 個，answer 為 0~3 的整數索引且必須與 explain 完全一致。`;
 
             try {
