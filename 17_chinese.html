@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中等教檢國文特訓｜形似字 × 易錯成語（20 單元＋AI 自動擴充）</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 主動回憶遮蔽模式樣式 */
+        .cloze-target {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-radius: 0.5rem;
+        }
+        .cloze-active .cloze-target:not(.revealed) {
+            background-color: #e2e8f0;
+            color: transparent !important;
+            user-select: none;
+            position: relative;
+        }
+        .cloze-active .cloze-target:not(.revealed) * {
+            color: transparent !important;
+        }
+        .cloze-active .cloze-target:not(.revealed)::after {
+            content: "點擊看正解";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .cloze-active .cloze-target:not(.revealed):hover {
+            background-color: #cbd5e1;
+        }
+
+        /* 隱藏橫向捲軸 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 載入動畫 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0">
+                        文
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">中等教檢國文特訓</h1>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">AI 自動擴充</span>
+                        </div>
+                        <p class="text-xs text-slate-500">弱項專攻：形似字辨析 × 易錯成語（內建 20 單元，複習完自動加開）</p>
+                    </div>
+                </div>
+
+                <!-- 總進度與功能按鈕 -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                        <span>已完成：<strong id="completed-count" class="text-teal-700">0</strong> / <span id="total-units-count">20</span> 單元</span>
+                    </div>
+                    <div id="sync-status-pill" class="flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="sync-status-text">雲端連線中...</span>
+                    </div>
+                    <button onclick="openMistakesModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+                        <span>📌 錯題本</span>
+                        <span id="mistake-badge" class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px]">0</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors" title="設定 Gemini API Key 與進度備份">
+                        <span>⚙️ 設定</span>
+                    </button>
+                    <button onclick="triggerAIGenerateUnit(false)" id="header-ai-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm transition-all active:scale-95">
+                        <span>✨ AI 立即新增單元</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="mt-3 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div id="global-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示訊息 Toast (取代 alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ==================== 視圖 A：單元總覽地圖 ==================== -->
+        <section id="view-dashboard" class="space-y-6">
+
+            <!-- 自動擴充說明橫幅與篩選列 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition-all">全部單元</button>
+                    <button onclick="setFilter('confusable')" data-filter="confusable" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">形似字專攻</button>
+                    <button onclick="setFilter('idiom')" data-filter="idiom" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">易錯成語</button>
+                    <button onclick="setFilter('todo')" data-filter="todo" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">尚未複習</button>
+                    <button onclick="setFilter('ai')" data-filter="ai" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all">✨ AI 新增單元</button>
+                </div>
+
+                <!-- 自動擴充開關 -->
+                <label class="flex items-center gap-2.5 cursor-pointer select-none bg-indigo-50/70 px-3.5 py-2 rounded-xl border border-indigo-100 self-start lg:self-auto">
+                    <input type="checkbox" id="auto-ai-toggle" checked class="w-4 h-4 accent-indigo-600 rounded">
+                    <span class="text-xs font-semibold text-indigo-900">全部複習完畢時，自動由 AI 新增下一個單元</span>
+                </label>
+            </div>
+
+            <!-- AI 正在生成新單元的狀態卡片（預設隱藏） -->
+            <div id="ai-generating-banner" class="hidden bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-md flex items-center gap-4">
+                <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0 animate-pulse-ring text-xl">
+                    ✨
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-base">AI 正在為你量身打造全新複習單元...</h3>
+                    <p id="ai-generating-subtext" class="text-xs sm:text-sm text-indigo-100 mt-0.5">正在避開已出現的字詞，挑選中等教檢高頻形似字與易錯成語並編寫過關測驗。</p>
+                </div>
+                <div class="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></div>
+            </div>
+
+            <!-- 單元卡片網格 -->
+            <div id="units-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+
+            <!-- 底部快速 AI 擴充引導 -->
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                        <span>🚀</span> 題庫不夠刷？AI 隨時幫你出新單元！
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        當你把目前的單元都過關後，系統會自動呼叫 AI 產生第 21、22…單元；你也可以隨時點擊右側按鈕，立刻請 AI 出新的教檢弱項特訓單元。
+                    </p>
+                </div>
+                <button onclick="triggerAIGenerateUnit(false)" class="px-5 py-3 rounded-xl bg-white text-indigo-900 font-bold text-sm hover:bg-indigo-50 transition-all shrink-0 shadow-sm active:scale-95">
+                    ✨ 立即新增 1 個 AI 單元
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 視圖 B：單元學習與過關測驗 ==================== -->
+        <section id="view-unit" class="hidden space-y-6 max-w-4xl mx-auto">
+            
+            <!-- 返回與單元標題列 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="backToDashboard()" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" aria-label="返回單元列表">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="unit-type-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold">形似字</span>
+                            <span id="unit-ai-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">✨ AI 生成</span>
+                        </div>
+                        <h2 id="unit-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">單元標題</h2>
+                    </div>
+                </div>
+
+                <!-- 切換：考點精讀 / 過關測驗 -->
+                <div class="flex gap-2 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                    <button id="mode-study-btn" onclick="switchUnitMode('study')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all">
+                        1. 考點精讀
+                    </button>
+                    <button id="mode-quiz-btn" onclick="switchUnitMode('quiz')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        2. 過關測驗
+                    </button>
+                </div>
+            </div>
+
+            <!-- 子模式 1：考點精讀 -->
+            <div id="unit-study-panel" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                    <p class="text-xs sm:text-sm text-slate-500">先看紅字「常見陷阱」與綠字「正確寫法」，記熟後可開啟遮蔽模式自測！</p>
+                    <button id="study-cloze-btn" onclick="toggleStudyCloze()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all self-start sm:self-auto">
+                        👁️ 開啟遮蔽自測（遮住正解）
+                    </button>
+                </div>
+
+                <div id="study-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 動態渲染 4 組考點 -->
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button onclick="switchUnitMode('quiz')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-teal-600 text-white font-bold text-sm hover:bg-teal-700 shadow-sm transition-all flex items-center justify-center gap-2">
+                        <span>記熟了！開始本單元過關測驗</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 子模式 2：過關測驗 -->
+            <div id="unit-quiz-panel" class="hidden space-y-5">
+                <div id="quiz-box" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <span id="unit-quiz-progress" class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">第 1 / 2 題</span>
+                        <span class="text-xs font-bold text-slate-500">答對：<span id="unit-quiz-score" class="text-teal-600 text-sm">0</span></span>
+                    </div>
+
+                    <h3 id="unit-quiz-q" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">題目載入中...</h3>
+
+                    <div id="unit-quiz-options" class="space-y-2.5">
+                        <!-- 選項動態生成 -->
+                    </div>
+
+                    <div id="unit-quiz-feedback" class="hidden p-4 rounded-xl text-sm leading-relaxed border">
+                        <div id="unit-quiz-fb-title" class="font-bold mb-1"></div>
+                        <p id="unit-quiz-fb-text"></p>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="unit-quiz-next-btn" onclick="nextUnitQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 單元過關結算畫面 -->
+                <div id="unit-complete-box" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-5">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-3xl">
+                        🎉
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900">單元複習完成！</h3>
+                        <p id="unit-complete-score-text" class="text-sm text-slate-600 mt-1">本單元測驗得分：2 / 2</p>
+                    </div>
+
+                    <!-- 全部單元複習完畢時的 AI 自動擴充提示 -->
+                    <div id="all-done-ai-notice" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-indigo-900 text-sm">
+                        <div class="font-bold flex items-center justify-center gap-2">
+                            <span>✨ 恭喜把現有單元全部刷完了！</span>
+                        </div>
+                        <p class="text-xs text-indigo-700 mt-1">AI 正在自動為你擴充下一個全新單元，請稍候片刻...</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                        <button onclick="backToDashboard()" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition-all">
+                            返回單元總覽
+                        </button>
+                        <button id="go-next-unit-btn" onclick="goToNextUnfinishedUnit()" class="px-6 py-3 rounded-xl bg-teal-600 text-white font-bold text-sm hover:bg-teal-700 shadow-sm transition-all">
+                            前往下一個單元 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 錯題本 Modal -->
+    <div id="mistakes-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-rose-50/50">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900">📌 教檢弱項錯題本</h3>
+                    <p class="text-xs text-slate-500">AI 自動出新單元時，也會優先參考這裡的錯題類型來加強訓練！</p>
+                </div>
+                <button onclick="closeMistakesModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 transition-colors">✕</button>
+            </div>
+            <div id="mistakes-list" class="p-6 overflow-y-auto space-y-4 flex-1">
+                <!-- 動態渲染錯題 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 設定 Modal：Gemini API Key 與跨裝置備份（支援 GitHub Pages 獨立部署） -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900">⚙️ AI 金鑰與進度設定</h3>
+                    <p class="text-xs text-slate-500">部署於 GitHub Pages 或本機開啟時，請在此設定免費 Gemini API Key</p>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 transition-colors">✕</button>
+            </div>
+            <div class="p-6 space-y-5">
+                <!-- API Key 設定 -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="api-key-input" class="text-sm font-bold text-slate-800">Gemini API Key</label>
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 hover:underline">
+                            前往 Google AI Studio 免費取得 →
+                        </a>
+                    </div>
+                    <input id="api-key-input" type="password" placeholder="貼上 AIzaSy... 開頭的金鑰" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        🔒 金鑰只會儲存在你目前瀏覽器的本機空間（localStorage），<strong>絕對不會</strong>上傳至 GitHub，安全無虞。
+                    </p>
+                </div>
+
+                <!-- 模型選擇 -->
+                <div class="space-y-2">
+                    <label for="api-model-select" class="text-sm font-bold text-slate-800">AI 出題模型</label>
+                    <select id="api-model-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="gemini-3.8-flash">gemini-3.8-flash（推薦：最新穩定版、支援新金鑰）</option>
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（輕量高速版、高配額）</option>
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview（預覽版）</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-colors">
+                        儲存 AI 設定
+                    </button>
+                    <button onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200 transition-colors">
+                        清除金鑰
+                    </button>
+                </div>
+
+                <!-- 跨裝置進度匯出／匯入 -->
+                <div class="pt-4 border-t border-slate-200 space-y-2.5">
+                    <div class="text-sm font-bold text-slate-800">📦 跨裝置進度備份（GitHub Pages 適用）</div>
+                    <p class="text-xs text-slate-500">可將已完成單元、錯題本與所有 AI 生成的新單元匯出成檔案，換手機或電腦時再匯入即可無縫接續。</p>
+                    <div class="flex gap-2">
+                        <button onclick="exportProgressJSON()" class="flex-1 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-bold text-xs hover:bg-teal-100 transition-colors">
+                            ⬇️ 匯出學習進度 (.json)
+                        </button>
+                        <label class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs hover:bg-slate-200 transition-colors text-center cursor-pointer">
+                            ⬆️ 匯入學習進度 (.json)
+                            <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-400">
+            中等教育教師檢定國語文特訓 · 內建 20 單元高頻形似字與易錯成語 ＋ AI 自動無限擴充 ＋ 跨裝置雲端同步
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* ==================== 環境設定 ==================== */
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'teacher-exam-chinese-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const apiKey = ""; // 由執行環境自動注入
+        const LOCAL_STORAGE_KEY = `teacher_exam_chinese_state_${appId}`;
+        const USER_API_KEY_STORAGE = 'teacher_exam_chinese_gemini_api_key';
+        const USER_MODEL_STORAGE = 'teacher_exam_chinese_gemini_model';
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+
+        /* ==================== 內建 20 個中等教檢高頻單元 ==================== */
+        const BASE_UNITS = [
+            {
+                id: 1, type: 'confusable', isAI: false,
+                title: '形近辨析：辨辯、躁燥、弛馳、抉訣',
+                items: [
+                    { term: '明辨是非', wrong: '明辯是非', explanation: '「辨」中間是刀（刂），指分辨、區別；「辯」中間是言，指爭論、辯解（如辯論）。', example: '在資訊爆炸的時代，培養學生明辨是非的能力格外重要。' },
+                    { term: '戒驕戒躁', wrong: '戒驕戒燥', explanation: '「躁」從足，指性急、不冷靜（如煩躁）；「燥」從火，指缺乏水分（如乾燥、枯燥）。', example: '考前衝刺階段應戒驕戒躁，穩紮穩打地檢視錯題。' },
+                    { term: '鬆弛／馳騁', wrong: '鬆馳／弛騁', explanation: '「弛」從弓，指弓弦放鬆、懈怠（如廢弛）；「馳」從馬，指奔跑、嚮往（如心馳神往）。', example: '適度運動能讓緊繃的身心獲得鬆弛，重新找回專注力。' },
+                    { term: '明智抉擇', wrong: '明智訣擇', explanation: '「抉」從手，指挑選、選擇（如抉擇）；「訣」從言，指告別、要領（如訣別、口訣）。', example: '面對人生的分岔路口，他冷靜分析後做出明智的抉擇。' }
+                ],
+                quiz: [
+                    { q: '下列文句中，何者用字「完全正確」？', options: ['面對考驗應戒驕戒燥，切勿心浮氣躁。', '這場辯論賽讓大家更懂得明辨是非。', '長期熬夜會讓神經鬆馳，影響判斷力。', '他在關鍵時刻做出了明智的訣擇。'], answer: 1, explain: '正確用字：戒驕戒躁（足部）、辯論／明辨是非、鬆弛（弓部）、抉擇（手部）。' },
+                    { q: '「心ㄔˊ神往」與「法紀廢ㄔˊ」應分別填入哪兩個字？', options: ['弛／馳', '馳／弛', '馳／馳', '弛／弛'], answer: 1, explain: '心神嚮往如奔馬用「馳」（馬部）；鬆懈廢棄如弓弦放鬆用「弛」（弓部）。' }
+                ]
+            },
+            {
+                id: 2, type: 'idiom', isAI: false,
+                title: '易錯成語：厲勵、肓盲、砭貶、聵潰',
+                items: [
+                    { term: '再接再厲', wrong: '再接再勵', explanation: '原指公雞相鬥前先磨利嘴喙，「厲」通「礪」，意為磨礪；不可寫成鼓勵的「勵」。', example: '雖然這次模擬考未達理想，但只要再接再厲，必能突破瓶頸。' },
+                    { term: '病入膏肓', wrong: '病入膏盲', explanation: '「肓」（ㄏㄨㄤ）指心臟與橫膈膜之間，中醫認為藥力難達；不是眼睛看不見的「盲」。', example: '這家企業的管理制度已病入膏肓，非大刀闊斧改革不可。' },
+                    { term: '針砭時弊', wrong: '針貶時弊', explanation: '「砭」（ㄅㄧㄢ）從石，指古代治病用的石針，引申為規勸、指出過失；不是貶低的「貶」。', example: '他的評論文章總能切中要害、針砭時弊，發人深省。' },
+                    { term: '振聾發聵', wrong: '震聾發潰', explanation: '「振」為喚醒，「聵」（ㄎㄨㄟˋ）從耳，指天生耳聾，比喻喚醒糊塗麻木的人；不可寫成「震」或「潰」。', example: '教授一番振聾發聵的演講，點醒了迷惘的準教師們。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['再接再勵', '病入膏盲', '針砭時弊', '震聾發聵'], answer: 2, explain: '正確寫法：再接再厲、病入膏肓、針砭時弊、振聾發聵。' },
+                    { q: '「這篇文章一針見血、針ㄅㄧㄢ時弊，具有振聾發ㄎㄨㄟˋ之效。」缺空處依序應填？', options: ['貶／潰', '砭／聵', '貶／聵', '砭／潰'], answer: 1, explain: '石針治病用「砭」（石部）；耳聾用「聵」（耳部）。' }
+                ]
+            },
+            {
+                id: 3, type: 'confusable', isAI: false,
+                title: '字族辨析：且部、亡口月貝凡、叕部',
+                items: [
+                    { term: '狙擊／沮喪／齟齬', wrong: '沮擊／狙喪／阻齬', explanation: '「狙」從犬（猿猴伺機而動）；「沮」從水（阻止、灰心）；「齟齬」從齒（牙齒不合，喻意見不合）。', example: '團隊雖一度因意見齟齬而感到沮喪，但溝通後迅速達成共識。' },
+                    { term: '贏得／羸弱', wrong: '羸得／贏弱', explanation: '「贏」從貝（獲利、勝出）；「羸」（ㄌㄟˊ）從羊（瘦弱、疲憊，如老弱羸病）。', example: '他雖體質羸弱，卻憑著驚人毅力贏得眾人敬佩。' },
+                    { term: '輟學／點綴／啜泣', wrong: '綴學／點輟／輟泣', explanation: '「輟」從車（中途停止）；「綴」從糸（縫補、裝飾）；「啜」從口（喝、抽泣）；「掇」從手（拾取）。', example: '夜空點綴著繁星，讓差點因家計輟學的他重燃希望。' },
+                    { term: '趑趄不前', wrong: '趑狙不前', explanation: '「趑趄」（ㄗ ㄐㄩ）皆從走，形容想前進卻又猶豫不敢前的樣子。', example: '面對全新的教學挑戰，她毫不趑趄，勇敢跨出第一步。' }
+                ],
+                quiz: [
+                    { q: '下列「」中的字，何者使用「錯誤」？', options: ['意見「齟」齬', '體弱「羸」病', '中途「綴」學', '「趑」趄不前'], answer: 2, explain: '中途停止學業應為「輟學」（車部），「綴」為縫補、裝飾之意。' },
+                    { q: '「因過度操勞而身體ㄌㄟˊ弱，在低聲ㄔㄨㄛˋ泣後決定不ㄔㄨㄛˋ學。」缺空處依序為？', options: ['羸／啜／輟', '贏／輟／啜', '羸／掇／綴', '贏／啜／綴'], answer: 0, explain: '瘦弱用「羸」（羊部）；抽泣用「啜」（口部）；停止學業用「輟」（車部）。' }
+                ]
+            },
+            {
+                id: 4, type: 'idiom', isAI: false,
+                title: '易錯成語：鶩騖、部步、脛徑、炮泡',
+                items: [
+                    { term: '趨之若鶩', wrong: '趨之若騖', explanation: '「鶩」（ㄨˋ）從鳥，指野鴨，比喻人們像野鴨成群飛去般爭相追逐；「騖」從馬，指奔馳（如好高騖遠）。', example: '這家名店推出限量甜點，讓饕客們趨之若鶩。' },
+                    { term: '按部就班', wrong: '按步就班', explanation: '「部」指門類、次序，「班」指次序，意指依照一定的條理步驟進行；不可寫成腳步的「步」。', example: '準備教師檢定沒有捷徑，唯有按部就班才能累積實力。' },
+                    { term: '不脛而走', wrong: '不徑而走', explanation: '「脛」（ㄐㄧㄥˋ）從肉（月），指小腿，原意是沒長腿卻自己跑了，形容消息流傳極快；非小路的「徑」。', example: '這則教育新制的傳聞不到半天便不脛而走。' },
+                    { term: '如法炮製', wrong: '如法泡製', explanation: '「炮」（ㄆㄠˊ）從火，指中藥的炮製（烘烤煎煮），比喻照著現成方法辦理；非浸泡的「泡」。', example: '他觀察前輩的班級經營技巧後，便如法炮製地運用在課堂上。' }
+                ],
+                quiz: [
+                    { q: '下列成語中，哪一個用字「完全正確」？', options: ['好高鶩遠', '按步就班', '不脛而走', '如法泡製'], answer: 2, explain: '正確寫法：好高騖遠（馬部）、按部就班（部）、不脛而走（月部）、如法炮製（火部）。' },
+                    { q: '「大家對這項方案趨之若ㄨˋ，但執行時切忌好高ㄨˋ遠。」缺空處依序應填？', options: ['騖／鶩', '鶩／騖', '鶩／鶩', '騖／騖'], answer: 1, explain: '趨之若鶩（像野鴨成群，鳥部）；好高騖遠（奔馳追求高遠，馬部）。' }
+                ]
+            },
+            {
+                id: 5, type: 'confusable', isAI: false,
+                title: '細微筆畫：戊戌戍戎、己已巳、崇祟',
+                items: [
+                    { term: '戌時／戍守／戊戌', wrong: '戍時／戌守／戊戍', explanation: '口訣：「橫戌（ㄒㄩ）點戍（ㄕㄨˋ）戊（ㄨˋ）中空，十字交叉念作戎（ㄖㄨㄥˊ）」。', example: '古代將士投筆從戎，在寒冷的戌時依然堅守崗位、戍守邊疆。' },
+                    { term: '己所不欲／已而', wrong: '已所不欲／己而', explanation: '口訣：「開口己（ㄐㄧˇ，自己），半開已（ㄧˇ，已經），閉口巳（ㄙˋ，地支）」。', example: '「己所不欲，勿施於人」是孔子強調同理心的核心名言。' },
+                    { term: '鬼鬼祟祟／崇高', wrong: '鬼鬼崇崇／祟高', explanation: '「祟」（ㄙㄨㄟˋ）從出從示，指鬼神作怪（如作祟）；「崇」（ㄔㄨㄥˊ）從山從宗，指高大、敬重。', example: '別讓自卑心作祟，要相信自己具備崇高的教育熱忱。' },
+                    { term: '肓／盲／育', wrong: '膏盲／色肓', explanation: '「肓」下為肉（月）；「盲」下為目（眼睛看不見）。', example: '切勿盲目跟風購買參考書，應先診斷自己的學習盲點。' }
+                ],
+                quiz: [
+                    { q: '關於「戊、戌、戍、戎」四字的用法，下列何者「完全正確」？', options: ['戊戍變法', '戍守邊關', '投筆從戌', '戌子年'], answer: 1, explain: '點「戍」為守衛邊疆；橫「戌」為地支（戊戌變法）；十字「戎」為軍隊；「戊」為天干（戊子年）。' },
+                    { q: '「他總是鬼鬼ㄙㄨㄟˋㄙㄨㄟˋ，內心不知在打什麼主意，與老師ㄔㄨㄥˊ高的期許背道而馳。」依序為？', options: ['崇／祟', '祟／崇', '祟／祟', '崇／崇'], answer: 1, explain: '鬼神作怪用「祟」（出＋示）；高大敬重用「崇」（山＋宗）。' }
+                ]
+            },
+            {
+                id: 6, type: 'idiom', isAI: false,
+                title: '易錯成語：罄馨、炙灸、棟凍、傅傳',
+                items: [
+                    { term: '罄竹難書', wrong: '馨竹難書', explanation: '「罄」（ㄑㄧㄥˋ）從缶，指容器空了、用盡，意為用盡竹簡也寫不完罪行；「馨」從香，指香氣。', example: '這名貪官的惡行罄竹難書，最終難逃法律制裁。' },
+                    { term: '炙手可熱', wrong: '灸手可熱', explanation: '「炙」（ㄓˋ）從肉從火，指烤肉，形容權勢顯赫（多含貶義）；「灸」（ㄐㄧㄡˇ）指中醫艾灸。', example: '他憑藉權勢成為當時炙手可熱的人物，卻也因此樹敵無數。' },
+                    { term: '汗牛充棟', wrong: '汗牛充凍', explanation: '「棟」從木，指屋樑，形容藏書極多（搬運時牛會流汗，堆放時高達屋棟）。', example: '國家圖書館藏書汗牛充棟，是研究者挖寶的殿堂。' },
+                    { term: '一傅眾咻', wrong: '一傳眾咻', explanation: '「傅」（ㄈㄨˋ）指老師（師傅），「咻」（ㄒㄧㄡ）指喧嘩干擾，意指一人教導卻有眾人干擾，難以學成。', example: '班級秩序若未建立，課堂上容易陷入一傅眾咻的困境。' }
+                ],
+                quiz: [
+                    { q: '下列成語的用字，何者「完全正確」？', options: ['馨竹難書', '灸手可熱', '汗牛充棟', '一傳眾咻'], answer: 2, explain: '正確用字：罄竹難書、炙手可熱、汗牛充棟、一傅眾咻。' },
+                    { q: '若要形容「教學環境吵雜，老師孤掌難鳴」，最適合填入哪個成語？', options: ['一傳眾咻', '一傅眾咻', '罄竹難書', '炙手可熱'], answer: 1, explain: '「傅」指師傅、老師，一人教導、眾人喧鬧干擾即為「一傅眾咻」。' }
+                ]
+            },
+            {
+                id: 7, type: 'confusable', isAI: false,
+                title: '高頻混用：籍藉、即既、厲勵、戴帶',
+                items: [
+                    { term: '狼藉／書籍／慰藉', wrong: '狼籍／書藉／慰籍', explanation: '「籍」從竹，指書冊、名冊（如戶籍、典籍）；「藉」從艸，指墊襯、憑依、凌亂（如狼藉、慰藉）。', example: '看著滿桌狼藉的考卷，朋友的一句鼓勵成了他最大的慰藉。' },
+                    { term: '既往不咎／一觸即發', wrong: '即往不咎／一觸既發', explanation: '「既」指已經（過去）；「即」指就、立刻（當下或將來，如立即、即使）。', example: '既然已經決定報考教檢，就應立即展開複習計畫。' },
+                    { term: '厲行／勉勵／嚴厲', wrong: '勵行／勉厲／嚴勵', explanation: '「厲」從厂，指嚴格、猛烈、磨礪（如厲行節約、變本加厲）；「勵」從力，指勸勉（如激勵、獎勵）。', example: '校長一方面厲行校園安全措施，一方面也勉勵學生勇於嘗試。' },
+                    { term: '披星戴月／愛戴', wrong: '披星帶月／愛帶', explanation: '「戴」指加在頭面身上或擁護（如戴帽、感恩戴德）；「帶」指隨身攜帶或帶領（如攜帶）。', example: '這位深受學生愛戴的老師，總是披星戴月地備課。' }
+                ],
+                quiz: [
+                    { q: '下列詞語中，何者用字「完全正確」？', options: ['聲名狼籍', '一觸既發', '變本加勵', '感恩戴德'], answer: 3, explain: '正確寫法：聲名狼藉（艸部）、一觸即發、變本加厲、感恩戴德。' },
+                    { q: '「ㄐㄧˋ然已經承諾，就該ㄐㄧˊ刻執行，並從典ㄐㄧˊ中尋找慰ㄐㄧㄝˋ。」依序為？', options: ['既／即／籍／藉', '即／既／藉／籍', '既／即／藉／籍', '即／既／籍／藉'], answer: 0, explain: '已經用「既」、立刻用「即」、書冊用「籍」（竹部）、安慰用「藉」（艸部）。' }
+                ]
+            },
+            {
+                id: 8, type: 'idiom', isAI: false,
+                title: '易錯成語：釜斧、川穿、及急、墨默',
+                items: [
+                    { term: '破釜沉舟', wrong: '破斧沉舟', explanation: '「釜」（ㄈㄨˇ）指古代煮飯的鍋子，打破鍋子、沉掉船隻以示決心；不可寫成斧頭的「斧」。', example: '他辭掉兼職工作，抱著破釜沉舟的決心全力衝刺教檢。' },
+                    { term: '川流不息', wrong: '穿流不息', explanation: '「川」指河流，形容行人、車馬像河水一樣連續不斷地流動；不是穿透的「穿」。', example: '考場外家長與考生川流不息，氣氛既緊張又充滿期待。' },
+                    { term: '迫不及待', wrong: '迫不急待', explanation: '「及」指來得及，意指緊迫得來不及等待；不可誤寫為著急的「急」。', example: '放榜當天，考生們迫不及待地輸入准考證號碼查詢成績。' },
+                    { term: '墨守成規', wrong: '默守成規', explanation: '源自墨子善於守城，「墨」指墨子，後比喻拘泥於舊習不知變通；不是沉默的「默」。', example: '面對十二年國教素養導向趨勢，教學絕不能墨守成規。' }
+                ],
+                quiz: [
+                    { q: '下列四個成語中，何者「沒有」錯別字？', options: ['破斧沉舟', '穿流不息', '迫不及待', '默守成規'], answer: 2, explain: '正確寫法：破釜沉舟、川流不息、迫不及待、墨守成規。' },
+                    { q: '「唯有摒棄ㄇㄛˋ守成規的心態，拿出破ㄈㄨˇ沉舟的勇氣，才能推動教育創新。」依序為？', options: ['默／斧', '墨／釜', '墨／斧', '默／釜'], answer: 1, explain: '源自墨子用「墨」；古代鍋子用「釜」。' }
+                ]
+            },
+            {
+                id: 9, type: 'confusable', isAI: false,
+                title: '形近辨析：瞻贍、牒諜喋、諱瑋葦、峻浚駿',
+                items: [
+                    { term: '高瞻遠矚／贍養', wrong: '高贍遠矚／瞻養', explanation: '「瞻」從目，指往上看、往前看（如瞻仰）；「贍」從貝，指供給財物、豐富（如贍養費、文辭豐贍）。', example: '這份教育白皮書高瞻遠矚，規劃了未來十年的藍圖。' },
+                    { term: '喋喋不休／間諜／通牒', wrong: '諜諜不休／間牒／通諜', explanation: '「喋」從口（多言）；「諜」從言（刺探情報）；「牒」從片（文書、證件，如最後通牒）。', example: '與其對學生喋喋不休地說教，不如引導他們主動反思。' },
+                    { term: '諱疾忌醫／瑰瑋', wrong: '瑋疾忌醫／瑰諱', explanation: '「諱」從言，指隱瞞、避忌（如直言不諱）；「瑋」從玉，指珍奇美玉；「葦」從艸，指蘆葦。', example: '發現弱項時切忌諱疾忌醫，應勇於面對並加強練習。' },
+                    { term: '嚴峻／疏浚／駿馬', wrong: '嚴浚／疏峻／峻馬', explanation: '「峻」從山（高大陡峭、嚴厲）；「浚」從水（挖深疏通河道）；「駿」從馬（良馬）。', example: '水利單位在雨季前完成河道疏浚，以因應嚴峻的氣候考驗。' }
+                ],
+                quiz: [
+                    { q: '下列詞語用字，何者「完全正確」？', options: ['高贍遠矚', '諜諜不休', '直言不諱', '河道疏峻'], answer: 2, explain: '正確寫法：高瞻遠矚（目部）、喋喋不休（口部）、直言不諱（言部）、疏浚（水部）。' },
+                    { q: '「面對嚴ㄐㄩㄣˋ的少子化危機，政府下達最後通ㄉㄧㄝˊ，要求各校提出高ㄓㄢ遠矚的轉型方案。」依序為？', options: ['峻／牒／瞻', '浚／諜／贍', '峻／諜／瞻', '駿／牒／贍'], answer: 0, explain: '嚴厲用「峻」（山部）；文書用「牒」（片部）；遠看用「瞻」（目部）。' }
+                ]
+            },
+            {
+                id: 10, type: 'idiom', isAI: false,
+                title: '易錯成語：斐蜚、絀拙、沽姑、菅管',
+                items: [
+                    { term: '斐然成章', wrong: '蜚然成章', explanation: '「斐」（ㄈㄟˇ）從文，指有文采的樣子；「蜚」從虫，多指流言（如流言蜚語）或蜚聲國際。', example: '這批國文系學生的寫作功力深厚，下筆皆能斐然成章。' },
+                    { term: '相形見絀', wrong: '相形見拙', explanation: '「絀」（ㄔㄨˋ）從糸，指不足、欠缺；不可誤寫為笨拙的「拙」。', example: '與這套系統化的筆記相比，我原本零散的抄寫顯得相形見絀。' },
+                    { term: '沽名釣譽', wrong: '姑名釣譽', explanation: '「沽」（ㄍㄨ）從水，指買賣（如待價而沽），意為故意做作以謀取名聲；非姑息的「姑」。', example: '真正投入偏鄉教育的老師默默耕耘，絕非沽名釣譽之輩。' },
+                    { term: '草菅人命', wrong: '草管人命', explanation: '「菅」（ㄐㄧㄢ）從艸，指野草，比喻把人命當作野草般輕視；不是竹管的「管」。', example: '歷史上暴君草菅人命的作為，最終皆引發民怨沸騰。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['蜚然成章', '相形見拙', '姑名釣譽', '草菅人命'], answer: 3, explain: '正確寫法：斐然成章、相形見絀、沽名釣譽、草菅人命。' },
+                    { q: '「他的論述ㄈㄟˇ然成章，讓旁人相形見ㄔㄨˋ。」缺空處依序應填入？', options: ['蜚／拙', '斐／絀', '斐／拙', '蜚／絀'], answer: 1, explain: '有文采為「斐」（文部）；不足為「絀」（糸部）。' }
+                ]
+            },
+            {
+                id: 11, type: 'confusable', isAI: false,
+                title: '形近辨析：敝弊斃、掣摯、玷沾、慨概',
+                items: [
+                    { term: '弊端／敝校／斃命', wrong: '敝端／弊校／弊命', explanation: '「弊」從廾（害處、作假，如舞弊）；「敝」從攴（破舊、自稱謙詞，如敝人）；「斃」從死（死亡，如坐以待斃）。', example: '我們不能坐以待斃，必須徹底檢討制度的弊端。' },
+                    { term: '掣肘／真摯', wrong: '摯肘／真掣', explanation: '「掣」（ㄔㄜˋ）從手，指拉住、牽制（如風馳電掣）；「摯」（ㄓˋ）從手，指誠懇（如誠摯）。', example: '在團隊合作中，成員間應以真摯的態度互信，切忌互相掣肘。' },
+                    { term: '玷污／沾光', wrong: '沾污／玷光', explanation: '「玷」（ㄉㄧㄢˋ）從玉，指白玉上的污點（如白圭之玷）；「沾」（ㄓㄢ）從水，指浸濕、蒙受好處。', example: '身為教育工作者，應潔身自愛，絕不做出玷污師道的事。' },
+                    { term: '慷慨／大概／氣概', wrong: '慷概／大慨／氣慨', explanation: '「慨」從心，指情緒激動、大方（如感慨、慷慨）；「概」從木，指大略、風度（如梗概、一概而論）。', example: '他慷慨分享了自己的教檢上榜筆記，展現出令人敬佩的氣概。' }
+                ],
+                quiz: [
+                    { q: '下列詞語中，何者用字「完全正確」？', options: ['坐以待弊', '互相摯肘', '玷污名聲', '英雄氣慨'], answer: 2, explain: '正確寫法：坐以待斃（死部）、互相掣肘、玷污（玉部）、英雄氣概（木部）。' },
+                    { q: '「面對制度的ㄅㄧˋ病，他憤ㄎㄞˇ地說絕不可一ㄍㄞˋ而論。」缺空處依序為？', options: ['弊／慨／概', '敝／概／慨', '弊／概／慨', '斃／慨／概'], answer: 0, explain: '害處用「弊」；情緒激動用「慨」（心部）；大略用「概」（木部）。' }
+                ]
+            },
+            {
+                id: 12, type: 'idiom', isAI: false,
+                title: '寓言成語：俎庖、揠苗、膠柱、刻舟',
+                items: [
+                    { term: '越俎代庖', wrong: '越組代庖', explanation: '「俎」（ㄗㄨˇ）指祭祀放祭品的禮器，「庖」指廚師；原指主祭者越過祭器替廚師做菜，比喻逾越職權干預他人事務。', example: '實習期間應尊重指導老師的班級規範，切忌越俎代庖。' },
+                    { term: '揠苗助長', wrong: '堰苗助長', explanation: '「揠」（ㄧㄚˋ）從手，指拔起，比喻急於求成反而壞事；「堰」從土，指擋水堤壩（如都江堰）。', example: '學習需要循序漸進，過度填鴨只會造成揠苗助長的反效果。' },
+                    { term: '膠柱鼓瑟', wrong: '膠柱鼓琴', explanation: '用膠黏住瑟上調音的「柱」來彈「瑟」，比喻固執拘泥、不知變通。', example: '教學現場瞬息萬變，若膠柱鼓瑟地照本宣科，很難引起學生共鳴。' },
+                    { term: '刻舟求劍', wrong: '克舟求劍', explanation: '「刻」從刀，指在船舷刻記號尋找落水的劍，比喻拘泥成法、不知隨情勢變通。', example: '時代已經改變，再用十年前的命題觀念來備戰無異於刻舟求劍。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['越組代庖', '堰苗助長', '膠柱鼓瑟', '克舟求劍'], answer: 2, explain: '正確寫法：越俎代庖、揠苗助長、膠柱鼓瑟、刻舟求劍。' },
+                    { q: '「家長過度干預教師專業屬於越ㄗㄨˇ代庖，而強迫幼兒超前學習則是ㄧㄚˋ苗助長。」依序為？', options: ['組／堰', '俎／揠', '俎／堰', '組／揠'], answer: 1, explain: '祭器用「俎」；用手拔起用「揠」（手部）。' }
+                ]
+            },
+            {
+                id: 13, type: 'confusable', isAI: false,
+                title: '形近辨析：狹峽俠、暇遐瑕、杳沓、裸踝',
+                items: [
+                    { term: '狹隘／海峽／豪俠', wrong: '峽隘／海狹／豪狹', explanation: '「狹」從犬（窄小）；「峽」從山（兩山夾水處）；「俠」從人（行俠仗義）。', example: '閱讀多元文本能開拓視野，避免陷入狹隘的單一觀點。' },
+                    { term: '應接不暇／遐想／瑕疵', wrong: '應接不瑕／暇想／暇疵', explanation: '「暇」從日（空閒時間）；「遐」從辵（遙遠，如名聞遐邇）；「瑕」從玉（玉上斑點，如白璧微瑕）。', example: '這份教案設計幾乎沒有瑕疵，評審看得目不暇給。' },
+                    { term: '杳無音訊／紛至沓來', wrong: '沓無音訊／紛至杳來', explanation: '「杳」（ㄧㄠˇ）木在日上，指昏暗、遙遠不見蹤影；「沓」（ㄊㄚˋ）水在日上，指重複、眾多（如雜沓）。', example: '獲獎消息公布後，祝賀訊息紛至沓來，連多年杳無音訊的老友也傳訊致意。' },
+                    { term: '赤裸裸／腳踝', wrong: '赤踝踝／腳裸', explanation: '「裸」（ㄌㄨㄛˇ）從衣，指露出身體；「踝」（ㄏㄨㄞˊ）從足，指腳腕兩旁凸起的骨頭。', example: '他在操場跑步時不慎扭傷腳踝，只好先暫停訓練。' }
+                ],
+                quiz: [
+                    { q: '下列詞語中，何者用字「完全正確」？', options: ['心胸峽隘', '名聞暇邇', '紛至沓來', '扭傷腳裸'], answer: 2, explain: '正確寫法：狹隘（犬部）、名聞遐邇（辵部）、紛至沓來、腳踝（足部）。' },
+                    { q: '「他忙得應接不ㄒㄧㄚˊ，但作品仍力求零ㄒㄧㄚˊ疵，如今已名聞ㄒㄧㄚˊ邇。」依序為？', options: ['暇／瑕／遐', '瑕／暇／遐', '暇／遐／瑕', '遐／瑕／暇'], answer: 0, explain: '空閒用「暇」（日部）；缺點用「瑕」（玉部）；遙遠用「遐」（辵部）。' }
+                ]
+            },
+            {
+                id: 14, type: 'idiom', isAI: false,
+                title: '易錯成語：膾炙、良莠、稂莠、蔚為',
+                items: [
+                    { term: '膾炙人口', wrong: '燴炙人口', explanation: '「膾」（ㄎㄨㄞˋ）從肉（月），指切細的生魚或生肉；「炙」指烤肉，比喻好詩文或事物為眾人稱頌；非火部的「燴」。', example: '蘇軾的《赤壁賦》文情並茂，是千古膾炙人口的名篇。' },
+                    { term: '良莠不齊', wrong: '良秀不齊', explanation: '「莠」（ㄧㄡˇ）從艸，指像禾苗的狗尾草，比喻好壞混雜在一起；不可寫成優秀的「秀」。', example: '網路上的教檢整理資料良莠不齊，務必核對官方命題大綱。' },
+                    { term: '不稂不莠', wrong: '不狼不秀', explanation: '「稂」（ㄌㄤˊ）與「莠」皆為田間雜草，原指禾苗長得好沒雜草，後轉為比喻人不成材、毫無用處。', example: '他整天遊手好閒、不稂不莠，讓家人憂心不已。' },
+                    { term: '蔚為奇觀', wrong: '尉為奇觀', explanation: '「蔚」（ㄨㄟˋ）從艸，指草木茂盛、聚集形成盛大景象（如蔚為風潮）；不是軍官「尉」。', example: '數位學習工具結合互動測驗，近年在教育界已蔚為風潮。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['燴炙人口', '良秀不齊', '不稂不莠', '尉為風潮'], answer: 2, explain: '正確寫法：膾炙人口（月部）、良莠不齊（艸部）、不稂不莠、蔚為風潮（艸部）。' },
+                    { q: '「這首詩作ㄎㄨㄞˋ炙人口，在文壇ㄨㄟˋ為風尚。」缺空處依序為？', options: ['燴／尉', '膾／蔚', '膾／尉', '燴／蔚'], answer: 1, explain: '細切肉為「膾」（月部）；草木茂盛聚集為「蔚」（艸部）。' }
+                ]
+            },
+            {
+                id: 15, type: 'confusable', isAI: false,
+                title: '形近辨析：詭垝跪、諱晦、輻幅、搏博膊',
+                items: [
+                    { term: '詭譎／垝垣／跪拜', wrong: '跪譎／詭垣／垝拜', explanation: '「詭」從言（欺詐、奇異）；「垝」（ㄍㄨㄟˇ）從土（毀壞的牆壁，見《詩經‧氓》乘彼垝垣）；「跪」從足。', example: '《詩經》中「乘彼垝垣，以望復關」生動刻畫了女子盼望情人的神態。' },
+                    { term: '隱晦／忌諱', wrong: '隱諱／忌晦', explanation: '「晦」（ㄏㄨㄟˋ）從日，指陰暗不明顯（如晦澀、養晦）；「諱」從言，指隱瞞避忌（如諱莫如深）。', example: '這首現代詩的意象過於晦澀隱晦，需要透過背景資料輔助理解。' },
+                    { term: '輻射／幅度／名副其實', wrong: '幅射／輻度／名幅其實', explanation: '「輻」從車（車輪中直條，指由中心向四周發散，如輻湊）；「幅」從巾（布帛寬度、範圍，如篇幅）；「副」指相稱。', example: '這本講義篇幅精簡卻重點齊全，可說是名副其實的考前神書。' },
+                    { term: '脈搏／淵博／赤膊', wrong: '脈博／淵搏／赤搏', explanation: '「搏」從手（拍打、跳動，如搏鬥、脈搏）；「博」從十（寬廣豐富，如博學）；「膊」從月（肩膀、上臂）。', example: '他學識淵博，又能精準掌握時代脈搏，深受學生歡迎。' }
+                ],
+                quiz: [
+                    { q: '下列詞語中，何者用字「完全正確」？', options: ['名幅其實', '文章晦澀', '時代脈博', '乘彼詭垣'], answer: 1, explain: '正確寫法：名副其實、文章晦澀（日部）、時代脈搏（手部）、乘彼垝垣（土部）。' },
+                    { q: '「學識淵ㄅㄛˊ的老師在有限篇ㄈㄨˊ內，清楚解析了太陽ㄈㄨˊ射的原理。」依序為？', options: ['博／幅／輻', '搏／輻／幅', '博／輻／幅', '膊／幅／輻'], answer: 0, explain: '寬廣用「博」；範圍寬度用「幅」（巾部）；由中心發散用「輻」（車部）。' }
+                ]
+            },
+            {
+                id: 16, type: 'idiom', isAI: false,
+                title: '易錯成語：悛俊、愎復、綢繆、罄盡',
+                items: [
+                    { term: '怙惡不悛', wrong: '怙惡不俊', explanation: '「怙」（ㄏㄨˋ）指依靠，「悛」（ㄑㄩㄢ）從心，指悔改；意指堅持作惡、不知悔改。', example: '對於一再違反校規又怙惡不悛的行為，應結合輔導與管教雙管齊下。' },
+                    { term: '剛愎自用', wrong: '剛復自用', explanation: '「愎」（ㄅㄧˋ）從心，指倔強固執；意指性情固執、自以為是，不聽他人勸告。', example: '領導者若剛愎自用，團隊很快就會失去凝聚力。' },
+                    { term: '未雨綢繆', wrong: '未雨稠繆', explanation: '「綢繆」（ㄔㄡˊ ㄇㄡˊ）皆從糸，原指鳥在天雨前先以絲草修補巢穴，比喻事先做好準備。', example: '大三就開始蒐集教檢考古題，正是未雨綢繆的明智之舉。' },
+                    { term: '罄其所有', wrong: '馨其所有', explanation: '「罄」為用盡、竭盡之意（如告罄、室如懸罄），意指傾盡自己全部所有。', example: '他罄其所有心力投入教學研究，終於獲得師鐸獎肯定。' }
+                ],
+                quiz: [
+                    { q: '下列成語中，何者用字「完全正確」？', options: ['怙惡不俊', '剛復自用', '未雨綢繆', '室如懸馨'], answer: 2, explain: '正確寫法：怙惡不悛、剛愎自用、未雨綢繆、室如懸罄。' },
+                    { q: '「他個性剛ㄅㄧˋ自用，犯錯後又怙惡不ㄑㄩㄢ，令人搖頭。」缺空處依序為？', options: ['愎／悛', '復／俊', '愎／俊', '復／悛'], answer: 0, explain: '固執為「愎」（心部）；悔改為「悛」（心部）。' }
+                ]
+            },
+            {
+                id: 17, type: 'confusable', isAI: false,
+                title: '草字頭與竹字頭：荼茶、蓬篷、寥廖、籍籃',
+                items: [
+                    { term: '如火如荼／塗炭', wrong: '如火如茶／荼炭', explanation: '「荼」（ㄊㄨˊ）指茅草白花，原形容軍容盛大，現形容氣勢旺盛（不可寫成「茶」）；「生靈塗炭」的塗為泥沼。', example: '全國教檢衝刺營的籌備工作正如火如荼地展開。' },
+                    { term: '蓬勃／帳篷', wrong: '篷勃／帳蓬', explanation: '「蓬」從艸，指草木茂盛、飛散（如蓬蓽生輝、朝氣蓬勃）；「篷」從竹，指遮蔽風雨的設備（如船篷、帳篷）。', example: '這群青年教師朝氣蓬勃，為校園注入全新活力。' },
+                    { term: '寥寥無幾／寂寥', wrong: '廖廖無幾／寂廖', explanation: '「寥」（ㄌㄧㄠˊ）從宀，指稀少、空曠寂靜（如寥若晨星）；「廖」從广，為姓氏。', example: '這道古文陷阱題難度極高，全班答對的人寥寥無幾。' },
+                    { term: '藍圖／籃球／襤褸', wrong: '籃圖／藍球／藍褸', explanation: '「藍」從艸（顏色、計畫藍圖）；「籃」從竹（竹編器具）；「襤」從衣（破舊衣服，如篳路藍縷多作藍，衣衫襤褸作襤）。', example: '我們先繪製好複習藍圖，再逐步將每個弱項擊破。' }
+                ],
+                quiz: [
+                    { q: '下列詞語中，何者用字「完全正確」？', options: ['如火如茶', '朝氣篷勃', '寥若晨星', '教育籃圖'], answer: 2, explain: '正確寫法：如火如荼、朝氣蓬勃（艸部）、寥若晨星（宀部）、教育藍圖（艸部）。' },
+                    { q: '「露營活動正如火如ㄊㄨˊ進行，大家搭起帳ㄆㄥˊ，展現出ㄆㄥˊ勃的朝氣。」依序為？', options: ['茶／蓬／篷', '荼／篷／蓬', '荼／蓬／篷', '茶／篷／蓬'], answer: 1, explain: '茅花用「荼」；遮蔽設備用「篷」（竹部）；草木茂盛用「蓬」（艸部）。' }
+                ]
+            },
+            {
+                id: 18, type: 'idiom', isAI: false,
+                title: '易錯成語：咎究、蹴就、挈契、觥籌',
+                items: [
+                    { term: '既往不咎', wrong: '既往不究', explanation: '「咎」（ㄐㄧㄡˋ）指責怪、過失（如引咎辭職），意指對過去的過錯不再責怪；不可寫成追究的「究」。', example: '老師對他過去的遲到紀錄既往不咎，只期盼他從今天開始準時。' },
+                    { term: '一蹴可幾', wrong: '一蹴可及', explanation: '「蹴」（ㄘㄨˋ）指踏、跨一步，「幾」（ㄐㄧ）指接近、達到；意指跨一步就能達到，形容輕而易舉（亦作一蹴而就，常誤作「及」）。', example: '語文素養的養成需要長期閱讀，絕非一蹴可幾。' },
+                    { term: '提綱挈領', wrong: '提綱契領', explanation: '「挈」（ㄑㄧㄝˋ）從手，指提起，意指抓住網的總繩、提起衣領，比喻抓住要點；不是契約的「契」。', example: '這張心智圖提綱挈領，一眼就能看清三大動機理論的差異。' },
+                    { term: '觥籌交錯', wrong: '光籌交錯', explanation: '「觥」（ㄍㄨㄥ）從角，指古代酒器；「籌」指行酒令的籌碼，形容宴飲歡樂熱鬧的景象（見歐陽脩《醉翁亭記》）。', example: '謝師宴上師生舉杯慶賀，觥籌交錯，洋溢著溫馨氣氛。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['既往不究', '一蹴可幾', '提綱契領', '光籌交錯'], answer: 1, explain: '正確寫法：既往不咎、一蹴可幾、提綱挈領、觥籌交錯。' },
+                    { q: '「成功的教學絕非一ㄘㄨˋ可幾，必須提綱ㄑㄧㄝˋ領地掌握學習目標。」依序為？', options: ['蹴／挈', '就／契', '蹴／契', '就／挈'], answer: 0, explain: '跨步用「蹴」（足部）；提起用「挈」（手部）。' }
+                ]
+            },
+            {
+                id: 19, type: 'confusable', isAI: false,
+                title: '形近辨析：揣湍踹、瞻檐、懾躡、膺贗',
+                items: [
+                    { term: '揣摩／湍急／踹開', wrong: '湍摩／揣急／揣開', explanation: '「揣」（ㄔㄨㄞˇ）從手（估量、探求，如揣測）；「湍」（ㄊㄨㄢ）從水（水流急）；「踹」從足（踢）。', example: '寫作申論題時，應細心揣摩閱卷教授想看到的評分關鍵字。' },
+                    { term: '屋檐／高瞻遠矚', wrong: '屋瞻／高檐遠矚', explanation: '「檐」（ㄧㄢˊ）從木（同「簷」，指屋頂伸出的邊緣）；「瞻」從目（仰望、遠望）。', example: '午後突降大雨，行人紛紛躲到騎樓屋檐下避雨。' },
+                    { term: '震懾／躡手躡腳', wrong: '震躡／懾手懾腳', explanation: '「懾」（ㄓㄜˊ）從心（恐懼、使人畏服）；「躡」（ㄋㄧㄝˋ）從足（放輕腳步踩踏）。', example: '他怕吵醒午休的同學，便躡手躡腳地走進教室。' },
+                    { term: '義憤填膺／贗品', wrong: '義憤填贗／膺品', explanation: '「膺」（ㄧㄥ）從肉（月），指胸膛、承受（如服膺、榮膺）；「贗」（ㄧㄢˋ）從貝，指假貨、偽造品。', example: '聽聞不肖業者販售贗品教材欺騙考生，大家無不義憤填膺。' }
+                ],
+                quiz: [
+                    { q: '下列詞語用字，何者「完全正確」？', options: ['水流揣急', '懾手懾腳', '義憤填膺', '古董膺品'], answer: 2, explain: '正確寫法：水流湍急（水部）、躡手躡腳（足部）、義憤填膺（月部）、贗品（貝部）。' },
+                    { q: '「聽到這則不公的消息，他義憤填ㄧㄥ，但走進圖書館時仍保持禮貌，ㄋㄧㄝˋ手ㄋㄧㄝˋ腳地就座。」依序為？', options: ['贗／懾', '膺／躡', '膺／懾', '贗／躡'], answer: 1, explain: '胸膛用「膺」（月部）；放輕腳步用「躡」（足部）。' }
+                ]
+            },
+            {
+                id: 20, type: 'idiom', isAI: false,
+                title: '教檢壓軸成語：宵旰、鶴唳、繼晷、莘莘',
+                items: [
+                    { term: '宵衣旰食', wrong: '霄衣旰食', explanation: '「宵」指夜晚（天未亮就穿衣），「旰」（ㄍㄢˋ）從日，指天晚（天黑才吃飯），形容勤於政事；不可寫成雲霄的「霄」。', example: '為推動偏鄉教育平權，許多熱血校長多年來宵衣旰食、奔走募資。' },
+                    { term: '風聲鶴唳', wrong: '風聲鶴淚', explanation: '「唳」（ㄌㄧˋ）從口，指鶴鳴叫聲，形容潰敗驚慌時連風聲和鶴叫都以為是追兵；非眼淚的「淚」。', example: '考前切勿因為網路謠言而風聲鶴唳，穩住步調最重要。' },
+                    { term: '焚膏繼晷', wrong: '焚膏繼軌', explanation: '「膏」指燈油，「晷」（ㄍㄨㄟˇ）從日，指日影、白晝；意指點燈接續白天，形容夜以繼日勤奮讀書。', example: '這三個月他焚膏繼晷地苦讀，終於順利考取中等教師證。' },
+                    { term: '莘莘學子', wrong: '辛辛學子', explanation: '「莘莘」（ㄕㄣ ㄕㄣ）從艸，形容眾多（前面不可再加「許多」或「一位」）；不可誤寫為辛苦的「辛」。', example: '春風化雨三十載，他教導過的莘莘學子遍布各行各業。' }
+                ],
+                quiz: [
+                    { q: '下列成語用字，何者「完全正確」？', options: ['霄衣旰食', '風聲鶴淚', '焚膏繼晷', '辛辛學子'], answer: 2, explain: '正確寫法：宵衣旰食、風聲鶴唳、焚膏繼晷、莘莘學子。' },
+                    { q: '「看著教室裡為了夢想焚膏繼ㄍㄨㄟˇ的ㄕㄣ ㄕㄣ學子，老師滿懷感動。」缺空處依序為？', options: ['晷／莘莘', '軌／辛辛', '晷／辛辛', '軌／莘莘'], answer: 0, explain: '日影用「晷」（日部）；眾多用「莘莘」（艸部）。' }
+                ]
+            }
+        ];
+
+        /* ==================== AI 主題輪換池（避免連續生成詞窮） ==================== */
+        const CONFUSABLE_THEMES = [
+            '言部與手部形似字（如：諏/聚、撰/饌、訣/抉、謳/歐）',
+            '心部與水部形似字（如：愾/概、恬/括、湛/堪、沮/狙）',
+            '木部與禾部形似字（如：稗/裨、秩/帙、棱/稜、榨/搾）',
+            '玉部與日部形似字（如：璀/催、璧/壁、曖/愛、曜/耀）',
+            '糸部與衣部形似字（如：裨/碑、綻/淀、縞/槁、緬/湎）',
+            '目部與耳部形似字（如：睽/葵、瞥/撇、聆/伶、聒/括）',
+            '足部與走部形似字（如：躊/籌、躑/擲、趨/驅、趾/址）',
+            '火部與土部形似字（如：熾/織、爍/礫、坎/炊、垣/桓）',
+            '貝部與見部形似字（如：賅/該、贍/瞻、覿/瀆、覲/謹）',
+            '艸部與竹部形似字（如：蒞/泣、菁/精、籌/疇、篡/纂）'
+        ];
+
+        const IDIOM_THEMES = [
+            '與「讀書學習、文章寫作」相關的易錯成語',
+            '與「品德修養、處世態度」相關的易錯成語',
+            '出自「先秦諸子與史傳」的易錯成語',
+            '與「自然景物、動物比喻」相關的易錯成語',
+            '常因「同音異字」被寫錯的高頻成語',
+            '與「政治歷史、軍事謀略」相關的易錯成語',
+            '與「人際溝通、言語表達」相關的易錯成語',
+            '與「時間光陰、勤奮堅持」相關的易錯成語',
+            '常因「形近偏旁」被寫錯的高頻成語',
+            '與「建築器物、生活禮俗」相關的易錯成語'
+        ];
+
+        /* ==================== 應用程式狀態 ==================== */
+        let units = [...BASE_UNITS];
+        let aiUnitsMap = new Map(); // id -> unit
+        let completedUnitIds = new Set();
+        let unitScores = {}; // unitId -> { score, total }
+        let mistakes = []; // { id, unitId, unitTitle, q, options, answer, explain, wrongChoice }
+
+        let currentFilter = 'all';
+        let activeUnitId = null;
+        let isStudyCloze = false;
+        let isGeneratingAI = false;
+
+        // 單元測驗暫存狀態
+        let currentQuizIdx = 0;
+        let currentQuizScore = 0;
+        let currentQuizAnswered = false;
+
+        /* ==================== 同步狀態指示器 ==================== */
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-status-text');
+            const pill = document.getElementById('sync-status-pill');
+            if (!dot || !label || !pill) return;
+
+            label.textContent = text;
+            if (state === 'synced') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                pill.className = 'flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold';
+            } else if (state === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                pill.className = 'flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold';
+            } else if (state === 'local') {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                pill.className = 'flex items-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                pill.className = 'flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold';
+            }
+        }
+
+        /* ==================== 本機與雲端存檔整合 ==================== */
+        function rebuildUnitsList() {
+            const aiList = Array.from(aiUnitsMap.values()).sort((a, b) => a.id - b.id);
+            units = [...BASE_UNITS, ...aiList];
+        }
+
+        function saveToLocalStorage() {
+            try {
+                const payload = {
+                    completedUnitIds: Array.from(completedUnitIds),
+                    unitScores,
+                    mistakes,
+                    aiUnits: Array.from(aiUnitsMap.values())
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('本機儲存失敗：', e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.completedUnitIds)) {
+                    completedUnitIds = new Set(data.completedUnitIds);
+                }
+                if (data.unitScores && typeof data.unitScores === 'object') {
+                    unitScores = data.unitScores;
+                }
+                if (Array.isArray(data.mistakes)) {
+                    mistakes = data.mistakes;
+                }
+                if (Array.isArray(data.aiUnits)) {
+                    aiUnitsMap.clear();
+                    data.aiUnits.forEach(u => {
+                        if (u && typeof u.id === 'number') aiUnitsMap.set(u.id, u);
+                    });
+                    rebuildUnitsList();
+                }
+            } catch (e) {
+                console.warn('讀取本機存檔失敗：', e);
+            }
+        }
+
+        async function saveProgressToCloud() {
+            saveToLocalStorage();
+            if (!db || !currentUser) return;
+            try {
+                setSyncStatus('syncing', '同步進度中...');
+                const progressRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'progress', 'main');
+                await setDoc(progressRef, {
+                    completedUnitIds: Array.from(completedUnitIds),
+                    unitScores,
+                    mistakes,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                setSyncStatus('synced', '☁️ 雲端已同步');
+            } catch (err) {
+                console.error('同步進度失敗：', err);
+                setSyncStatus('error', '同步失敗（已存本機）');
+            }
+        }
+
+        async function saveAIUnitToCloud(unit) {
+            saveToLocalStorage();
+            if (!db || !currentUser) return;
+            try {
+                setSyncStatus('syncing', '同步新單元...');
+                const unitRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ai_units', `unit_${unit.id}`);
+                await setDoc(unitRef, {
+                    ...unit,
+                    createdAt: Date.now()
+                });
+                setSyncStatus('synced', '☁️ 雲端已同步');
+            } catch (err) {
+                console.error('同步 AI 單元失敗：', err);
+                setSyncStatus('error', '同步失敗（已存本機）');
+            }
+        }
+
+        async function initCloudSync() {
+            loadFromLocalStorage();
+            updateGlobalStats();
+            renderUnitsGrid();
+
+            if (!firebaseConfig) {
+                setSyncStatus('local', '本機模式（已存檔）');
+                return;
+            }
+
+            try {
+                setSyncStatus('syncing', '雲端連線中...');
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+
+                    const progressRef = doc(db, 'artifacts', appId, 'users', user.uid, 'progress', 'main');
+                    onSnapshot(progressRef, (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            if (Array.isArray(data.completedUnitIds)) {
+                                completedUnitIds = new Set(data.completedUnitIds);
+                            }
+                            if (data.unitScores) unitScores = data.unitScores;
+                            if (Array.isArray(data.mistakes)) mistakes = data.mistakes;
+                            saveToLocalStorage();
+                            updateGlobalStats();
+                            renderUnitsGrid();
+                        }
+                        setSyncStatus('synced', '☁️ 雲端已同步');
+                    }, (err) => {
+                        console.error('監聽進度錯誤：', err);
+                        setSyncStatus('local', '本機已存檔');
+                    });
+
+                    const aiUnitsCol = collection(db, 'artifacts', appId, 'users', user.uid, 'ai_units');
+                    onSnapshot(aiUnitsCol, (snapshot) => {
+                        snapshot.forEach((docSnap) => {
+                            const u = docSnap.data();
+                            if (u && typeof u.id === 'number' && Array.isArray(u.items) && Array.isArray(u.quiz)) {
+                                aiUnitsMap.set(u.id, u);
+                            }
+                        });
+                        rebuildUnitsList();
+                        saveToLocalStorage();
+                        updateGlobalStats();
+                        renderUnitsGrid();
+                    }, (err) => {
+                        console.error('監聽 AI 單元錯誤：', err);
+                    });
+                });
+            } catch (err) {
+                console.error('雲端初始化失敗：', err);
+                setSyncStatus('local', '本機已存檔');
+            }
+        }
+
+        /* ==================== Toast 提示與全域統計 ==================== */
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styleMap = {
+                ai: 'bg-indigo-900 text-white border-indigo-700',
+                error: 'bg-rose-600 text-white border-rose-500',
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto rounded-2xl p-4 shadow-lg border transition-all duration-300 ${styleMap[type] || styleMap.info}`;
+            toast.innerHTML = `
+                <div class="font-bold text-sm">${title}</div>
+                ${message ? `<div class="text-xs opacity-90 mt-1 leading-relaxed">${message}</div>` : ''}
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function updateGlobalStats() {
+            const total = units.length;
+            const done = units.filter(u => completedUnitIds.has(u.id)).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            const completedEl = document.getElementById('completed-count');
+            const totalEl = document.getElementById('total-units-count');
+            const mistakeEl = document.getElementById('mistake-badge');
+            const barEl = document.getElementById('global-progress-bar');
+
+            if (completedEl) completedEl.textContent = done;
+            if (totalEl) totalEl.textContent = total;
+            if (mistakeEl) mistakeEl.textContent = mistakes.length;
+            if (barEl) barEl.style.width = `${pct}%`;
+        }
+
+        /* ==================== 單元總覽篩選與渲染 ==================== */
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                const isTarget = btn.dataset.filter === filter;
+                if (isTarget) {
+                    btn.className = filter === 'ai'
+                        ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition-all shadow-sm'
+                        : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition-all shadow-sm';
+                } else {
+                    btn.className = btn.dataset.filter === 'ai'
+                        ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all'
+                        : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+                }
+            });
+            renderUnitsGrid();
+        }
+
+        function renderUnitsGrid() {
+            const grid = document.getElementById('units-grid');
+            if (!grid) return;
+
+            const filtered = units.filter(u => {
+                if (currentFilter === 'confusable') return u.type === 'confusable';
+                if (currentFilter === 'idiom') return u.type === 'idiom';
+                if (currentFilter === 'todo') return !completedUnitIds.has(u.id);
+                if (currentFilter === 'ai') return u.isAI;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+                        <div class="text-3xl">📚</div>
+                        <p class="font-bold text-slate-700 text-sm">目前這個分類沒有單元</p>
+                        <p class="text-xs text-slate-400">可以切換其他篩選，或點擊右上角「✨ AI 立即新增單元」擴充新題庫！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+            filtered.forEach(u => {
+                const isDone = completedUnitIds.has(u.id);
+                const scoreInfo = unitScores[u.id];
+                const isConfusable = u.type === 'confusable';
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => openUnit(u.id);
+                card.className = `text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all hover:shadow-md hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${
+                    isDone ? 'border-emerald-300 bg-emerald-50/20' : u.isAI ? 'border-indigo-200' : 'border-slate-200'
+                }`;
+
+                const previewTerms = u.items.slice(0, 4).map(it => it.term).join('、');
+
+                card.innerHTML = `
+                    <div class="space-y-2.5 w-full">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black tracking-wide text-slate-400">單元 ${String(u.id).padStart(2, '0')}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${u.isAI ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">✨ AI</span>' : ''}
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    isConfusable ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                }">${isConfusable ? '形似字' : '易錯成語'}</span>
+                            </div>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2">${u.title}</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${previewTerms}</p>
+                    </div>
+                    <div class="pt-2.5 border-t border-slate-100 w-full flex items-center justify-between text-xs font-bold">
+                        ${isDone
+                            ? `<span class="text-emerald-700">✓ 已過關${scoreInfo ? `（${scoreInfo.score}/${scoreInfo.total}）` : ''}</span>`
+                            : `<span class="text-slate-400">尚未複習</span>`
+                        }
+                        <span class="text-teal-600">進入特訓 →</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* ==================== 單元視圖與考點精讀 ==================== */
+        function openUnit(unitId) {
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            activeUnitId = unitId;
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-unit').classList.remove('hidden');
+
+            document.getElementById('unit-title').textContent = `單元 ${String(unit.id).padStart(2, '0')}：${unit.title}`;
+
+            const typeBadge = document.getElementById('unit-type-badge');
+            if (unit.type === 'confusable') {
+                typeBadge.textContent = '形似字辨析';
+                typeBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200';
+            } else {
+                typeBadge.textContent = '易錯成語';
+                typeBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+            }
+
+            const aiBadge = document.getElementById('unit-ai-badge');
+            if (unit.isAI) {
+                aiBadge.classList.remove('hidden');
+            } else {
+                aiBadge.classList.add('hidden');
+            }
+
+            isStudyCloze = false;
+            renderStudyItems(unit);
+            updateStudyClozeUI();
+            switchUnitMode('study');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToDashboard() {
+            document.getElementById('view-unit').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            renderUnitsGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchUnitMode(mode) {
+            const studyPanel = document.getElementById('unit-study-panel');
+            const quizPanel = document.getElementById('unit-quiz-panel');
+            const studyBtn = document.getElementById('mode-study-btn');
+            const quizBtn = document.getElementById('mode-quiz-btn');
+
+            if (mode === 'study') {
+                studyPanel.classList.remove('hidden');
+                quizPanel.classList.add('hidden');
+                studyBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all';
+                quizBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                studyPanel.classList.add('hidden');
+                quizPanel.classList.remove('hidden');
+                quizBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition-all';
+                studyBtn.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+                startUnitQuiz();
+            }
+        }
+
+        function renderStudyItems(unit) {
+            const container = document.getElementById('study-items-list');
+            container.innerHTML = '';
+
+            unit.items.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-400">考點 ${idx + 1}</span>
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 line-through decoration-rose-400">
+                                陷阱：${item.wrong}
+                            </span>
+                        </div>
+
+                        <div class="cloze-target p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center" onclick="this.classList.toggle('revealed')">
+                            <div class="text-[11px] font-bold text-emerald-700 mb-0.5">正確寫法</div>
+                            <div class="text-xl font-black text-emerald-900 tracking-wider">${item.term}</div>
+                        </div>
+
+                        <div class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <span class="font-bold text-slate-900">💡 辨析重點：</span>${item.explanation}
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-500 pt-2 border-t border-slate-100 leading-relaxed">
+                        <span class="font-bold text-slate-600">例句：</span>${item.example}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleStudyCloze() {
+            isStudyCloze = !isStudyCloze;
+            updateStudyClozeUI();
+        }
+
+        function updateStudyClozeUI() {
+            const list = document.getElementById('study-items-list');
+            const btn = document.getElementById('study-cloze-btn');
+            if (!list || !btn) return;
+
+            if (isStudyCloze) {
+                list.classList.add('cloze-active');
+                list.querySelectorAll('.cloze-target').forEach(el => el.classList.remove('revealed'));
+                btn.textContent = '👁️ 關閉遮蔽自測（全部顯示）';
+                btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-teal-600 bg-teal-600 text-white hover:bg-teal-700 transition-all self-start sm:self-auto';
+            } else {
+                list.classList.remove('cloze-active');
+                btn.textContent = '👁️ 開啟遮蔽自測（遮住正解）';
+                btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all self-start sm:self-auto';
+            }
+        }
+
+        /* ==================== 單元過關測驗 ==================== */
+        function startUnitQuiz() {
+            const unit = units.find(u => u.id === activeUnitId);
+            if (!unit || !unit.quiz || unit.quiz.length === 0) return;
+
+            currentQuizIdx = 0;
+            currentQuizScore = 0;
+            currentQuizAnswered = false;
+
+            document.getElementById('quiz-box').classList.remove('hidden');
+            document.getElementById('unit-complete-box').classList.add('hidden');
+            document.getElementById('unit-quiz-score').textContent = '0';
+
+            renderUnitQuestion();
+        }
+
+        function renderUnitQuestion() {
+            const unit = units.find(u => u.id === activeUnitId);
+            const qObj = unit.quiz[currentQuizIdx];
+            currentQuizAnswered = false;
+
+            document.getElementById('unit-quiz-progress').textContent = `第 ${currentQuizIdx + 1} / ${unit.quiz.length} 題`;
+            document.getElementById('unit-quiz-q').textContent = qObj.q;
+
+            const fbBox = document.getElementById('unit-quiz-feedback');
+            fbBox.classList.add('hidden');
+            document.getElementById('unit-quiz-next-btn').classList.add('hidden');
+
+            const optContainer = document.getElementById('unit-quiz-options');
+            optContainer.innerHTML = '';
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 font-medium text-sm sm:text-base text-slate-700 transition-all flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => selectUnitAnswer(idx);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function selectUnitAnswer(selectedIdx) {
+            if (currentQuizAnswered) return;
+            currentQuizAnswered = true;
+
+            const unit = units.find(u => u.id === activeUnitId);
+            const qObj = unit.quiz[currentQuizIdx];
+            const buttons = document.getElementById('unit-quiz-options').querySelectorAll('button');
+            const fbBox = document.getElementById('unit-quiz-feedback');
+            const fbTitle = document.getElementById('unit-quiz-fb-title');
+            const fbText = document.getElementById('unit-quiz-fb-text');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-teal-400', 'hover:bg-teal-50/40');
+                if (idx === qObj.answer) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                    btn.classList.remove('border-slate-200');
+                } else if (idx === selectedIdx && idx !== qObj.answer) {
+                    btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+                    btn.classList.remove('border-slate-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+
+            if (selectedIdx === qObj.answer) {
+                currentQuizScore++;
+                document.getElementById('unit-quiz-score').textContent = currentQuizScore;
+                fbBox.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+                fbTitle.textContent = '✅ 答對了！精準避開陷阱';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+                fbTitle.textContent = '📌 答錯了！已自動收錄進錯題本';
+                addMistake(unit, qObj, selectedIdx);
+            }
+
+            fbText.textContent = qObj.explain;
+
+            const nextBtn = document.getElementById('unit-quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentQuizIdx === unit.quiz.length - 1 ? '完成本單元測驗 →' : '下一題 →';
+        }
+
+        function nextUnitQuestion() {
+            const unit = units.find(u => u.id === activeUnitId);
+            if (currentQuizIdx < unit.quiz.length - 1) {
+                currentQuizIdx++;
+                renderUnitQuestion();
+            } else {
+                finishUnitQuiz();
+            }
+        }
+
+        function finishUnitQuiz() {
+            const unit = units.find(u => u.id === activeUnitId);
+            completedUnitIds.add(unit.id);
+            unitScores[unit.id] = { score: currentQuizScore, total: unit.quiz.length };
+
+            updateGlobalStats();
+            saveProgressToCloud();
+
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('unit-complete-box').classList.remove('hidden');
+            document.getElementById('unit-complete-score-text').textContent = `本單元測驗得分：${currentQuizScore} / ${unit.quiz.length}`;
+
+            const allDone = units.every(u => completedUnitIds.has(u.id));
+            const autoToggle = document.getElementById('auto-ai-toggle');
+            const noticeEl = document.getElementById('all-done-ai-notice');
+
+            if (allDone && autoToggle && autoToggle.checked) {
+                if (noticeEl) {
+                    noticeEl.innerHTML = `
+                        <div class="font-bold flex items-center justify-center gap-2">
+                            <span>✨ 恭喜把現有單元全部刷完了！</span>
+                        </div>
+                        <p class="text-xs text-indigo-700 mt-1">AI 正在自動為你擴充下一個全新單元，請稍候片刻...</p>
+                    `;
+                    noticeEl.classList.remove('hidden');
+                }
+                triggerAIGenerateUnit(true);
+            } else {
+                if (noticeEl) noticeEl.classList.add('hidden');
+            }
+        }
+
+        function goToNextUnfinishedUnit() {
+            const nextUnfinished = units.find(u => !completedUnitIds.has(u.id) && u.id > activeUnitId)
+                || units.find(u => !completedUnitIds.has(u.id));
+            if (nextUnfinished) {
+                openUnit(nextUnfinished.id);
+            } else {
+                backToDashboard();
+                showToast('🎉 所有現有單元都已複習完畢！', '可點擊「✨ AI 立即新增單元」繼續擴充新題庫。', 'success');
+            }
+        }
+
+        /* ==================== 錯題本管理 ==================== */
+        function addMistake(unit, qObj, wrongChoice) {
+            const exists = mistakes.some(m => m.unitId === unit.id && m.q === qObj.q);
+            if (!exists) {
+                mistakes.unshift({
+                    id: `${unit.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    unitId: unit.id,
+                    unitTitle: unit.title,
+                    q: qObj.q,
+                    options: qObj.options,
+                    answer: qObj.answer,
+                    explain: qObj.explain,
+                    wrongChoice
+                });
+                updateGlobalStats();
+                saveProgressToCloud();
+            }
+        }
+
+        function openMistakesModal() {
+            renderMistakesList();
+            document.getElementById('mistakes-modal').classList.remove('hidden');
+        }
+
+        function closeMistakesModal() {
+            document.getElementById('mistakes-modal').classList.add('hidden');
+        }
+
+        function removeMistake(mistakeId) {
+            mistakes = mistakes.filter(m => m.id !== mistakeId);
+            updateGlobalStats();
+            saveProgressToCloud();
+            renderMistakesList();
+        }
+
+        function renderMistakesList() {
+            const container = document.getElementById('mistakes-list');
+            if (!container) return;
+
+            if (mistakes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 space-y-2">
+                        <div class="text-3xl">✨</div>
+                        <p class="font-bold text-slate-700 text-sm">目前沒有錯題，表現超棒！</p>
+                        <p class="text-xs text-slate-400">之後在單元測驗中答錯的題目會自動收錄到這裡方便重刷。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            mistakes.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50/30 space-y-2.5';
+                const correctText = m.options?.[m.answer] ?? '';
+                const wrongText = m.options?.[m.wrongChoice] ?? '';
+
+                div.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">單元 ${String(m.unitId).padStart(2, '0')} · ${m.unitTitle}</span>
+                        <button onclick="removeMistake('${m.id}')" class="text-xs font-bold text-emerald-700 hover:underline shrink-0">✓ 已記熟移除</button>
+                    </div>
+                    <p class="font-bold text-sm text-slate-900 leading-relaxed">${m.q}</p>
+                    <div class="text-xs space-y-1">
+                        ${wrongText ? `<div class="text-rose-600">❌ 曾誤選：${wrongText}</div>` : ''}
+                        <div class="text-emerald-700 font-bold">✅ 正確答案：${correctText}</div>
+                    </div>
+                    <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 leading-relaxed">
+                        💡 ${m.explain}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        /* ==================== AI 金鑰與備份設定 ==================== */
+        const DEPRECATED_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
+        function getActiveApiKey() {
+            const saved = (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim();
+            return saved || apiKey;
+        }
+
+        function getActiveModel() {
+            let saved = (localStorage.getItem(USER_MODEL_STORAGE) || '').trim();
+            if (DEPRECATED_MODELS.includes(saved)) {
+                saved = 'gemini-3.8-flash';
+                localStorage.setItem(USER_MODEL_STORAGE, saved);
+            }
+            if (saved) return saved;
+            return (localStorage.getItem(USER_API_KEY_STORAGE) || '').trim()
+                ? 'gemini-3.8-flash'
+                : 'gemini-3-flash-preview';
+        }
+
+        function openSettingsModal() {
+            const keyInput = document.getElementById('api-key-input');
+            const modelSelect = document.getElementById('api-model-select');
+            if (keyInput) keyInput.value = localStorage.getItem(USER_API_KEY_STORAGE) || '';
+            if (modelSelect) modelSelect.value = getActiveModel();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveApiSettings() {
+            const keyVal = (document.getElementById('api-key-input')?.value || '').trim();
+            const modelVal = document.getElementById('api-model-select')?.value || 'gemini-3.8-flash';
+            if (keyVal) {
+                localStorage.setItem(USER_API_KEY_STORAGE, keyVal);
+            } else {
+                localStorage.removeItem(USER_API_KEY_STORAGE);
+            }
+            localStorage.setItem(USER_MODEL_STORAGE, modelVal);
+            closeSettingsModal();
+            showToast('✅ 設定已儲存', `已設定模型：${modelVal}，現在可以點擊「✨ AI 立即新增單元」囉！`, 'success');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(USER_API_KEY_STORAGE);
+            const keyInput = document.getElementById('api-key-input');
+            if (keyInput) keyInput.value = '';
+            showToast('🗑️ 已清除本機 API Key', '如需再次使用 AI 新增單元，可隨時重新填入。', 'info');
+        }
+
+        function exportProgressJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                completedUnitIds: Array.from(completedUnitIds),
+                unitScores,
+                mistakes,
+                aiUnits: Array.from(aiUnitsMap.values())
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `教檢國文特訓備份_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📦 備份檔案已下載', '換裝置時點擊「匯入學習進度」即可還原所有紀錄與 AI 單元。', 'success');
+        }
+
+        function importProgressJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.completedUnitIds)) {
+                        completedUnitIds = new Set(data.completedUnitIds);
+                    }
+                    if (data.unitScores && typeof data.unitScores === 'object') {
+                        unitScores = data.unitScores;
+                    }
+                    if (Array.isArray(data.mistakes)) {
+                        mistakes = data.mistakes;
+                    }
+                    if (Array.isArray(data.aiUnits)) {
+                        aiUnitsMap.clear();
+                        data.aiUnits.forEach(u => {
+                            if (u && typeof u.id === 'number') aiUnitsMap.set(u.id, u);
+                        });
+                        rebuildUnitsList();
+                    }
+                    saveProgressToCloud();
+                    updateGlobalStats();
+                    renderUnitsGrid();
+                    closeSettingsModal();
+                    showToast('🎉 進度匯入成功！', `已還原 ${completedUnitIds.size} 個完成單元與 ${aiUnitsMap.size} 個 AI 單元。`, 'success');
+                } catch (err) {
+                    showToast('⚠️ 匯入失敗', '檔案格式不正確，請確認選擇的是先前匯出的 .json 備份檔。', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /* ==================== AI 自動擴充新單元引擎（抗限流＋防詞窮優化） ==================== */
+        function cleanAndParseJSON(rawText) {
+            let cleaned = rawText.trim();
+            cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+            }
+            cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
+            return JSON.parse(cleaned);
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1200;
+            for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return await res.json();
+                    if (res.status === 429 || res.status >= 500) {
+                        if (attempt === maxRetries) {
+                            throw new Error(`API 伺服器忙碌中（HTTP ${res.status}）`);
+                        }
+                        await new Promise(r => setTimeout(r, delay + Math.random() * 600));
+                        delay *= 1.8;
+                        continue;
+                    }
+                    const errBody = await res.text();
+                    const nonRetryableErr = new Error(`HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+                    nonRetryableErr.noRetry = true;
+                    throw nonRetryableErr;
+                } catch (err) {
+                    if (err.noRetry || attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 1.8;
+                }
+            }
+        }
+
+        async function triggerAIGenerateUnit(isAuto = false) {
+            if (isGeneratingAI) {
+                showToast('⏳ AI 正在出題中', '請稍候幾秒鐘，新單元馬上就準備好了！', 'info');
+                return;
+            }
+
+            const activeKey = getActiveApiKey();
+            const activeModel = getActiveModel();
+            const isStandaloneHost = typeof __app_id === 'undefined';
+
+            if (isStandaloneHost && !activeKey) {
+                openSettingsModal();
+                showToast('🔑 請先填入免費 Gemini API Key', '在 GitHub Pages 上使用 AI 新增單元，需先到 Google AI Studio 免費取得金鑰並貼入設定。', 'info');
+                return;
+            }
+
+            isGeneratingAI = true;
+            const banner = document.getElementById('ai-generating-banner');
+            const subtext = document.getElementById('ai-generating-subtext');
+            const headerBtn = document.getElementById('header-ai-btn');
+
+            if (banner) banner.classList.remove('hidden');
+            if (headerBtn) {
+                headerBtn.disabled = true;
+                headerBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+
+            const nextId = units.reduce((max, u) => Math.max(max, u.id), 0) + 1;
+            const nextType = nextId % 2 === 1 ? 'confusable' : 'idiom';
+            const aiCount = aiUnitsMap.size;
+
+            const themePool = nextType === 'confusable' ? CONFUSABLE_THEMES : IDIOM_THEMES;
+            const chosenTheme = themePool[aiCount % themePool.length];
+
+            const recentSameTypeTerms = units
+                .filter(u => u.type === nextType)
+                .flatMap(u => u.items.map(it => it.term))
+                .slice(-60);
+
+            const recentMistakeHints = mistakes
+                .slice(0, 3)
+                .map(m => m.unitTitle)
+                .join('、');
+
+            if (subtext) {
+                subtext.textContent = `正在編寫第 ${nextId} 單元【${nextType === 'confusable' ? '形似字辨析' : '易錯成語'}】— 主題：${chosenTheme}`;
+            }
+
+            const promptText = `你是一位臺灣「中等教育教師檢定（國語文能力測驗）」的專業命題教授。
+請設計第 ${nextId} 個特訓單元，類型為「${nextType === 'confusable' ? '形似字辨析' : '易錯成語'}」。
+本單元指定切入主題：${chosenTheme}。
+${recentMistakeHints ? `考生近期易錯單元參考：${recentMistakeHints}（可出相關難度但不可重複）。` : ''}
+請務必避開以下最近已出現過的詞語：${recentSameTypeTerms.join('、')}。
+
+請嚴格遵守以下 JSON 格式輸出（繁體中文臺灣正體用字與標準國語讀音），不要輸出任何額外解說文字：
+{
+  "title": "簡潔明確的單元標題（15字以內）",
+  "items": [
+    {
+      "term": "正確詞語或成語",
+      "wrong": "考場常見錯別字陷阱寫法",
+      "explanation": "簡明辨析部首、字義或典故（30-55字）",
+      "example": "自然通順的教學或生活例句（20-35字）"
+    }
+  ],
+  "quiz": [
+    {
+      "q": "符合中等教檢風格的單選題題幹",
+      "options": ["選項A", "選項B", "選項C", "選項D"],
+      "answer": 0,
+      "explain": "清楚說明正確答案與其他選項錯字解析"
+    }
+  ]
+}
+要求：
+1. items 必須剛好 4 組，每組都是真實中等教檢高頻易錯字詞。
+2. quiz 必須剛好 2 題，每題 options 必須剛好 4 個，answer 為 0~3 的整數索引且必須與 explain 完全一致。`;
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${activeKey}`;
+                const data = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }],
+                        generationConfig: {
+                            temperature: 0.85,
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    title: { type: "STRING" },
+                                    items: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                term: { type: "STRING" },
+                                                wrong: { type: "STRING" },
+                                                explanation: { type: "STRING" },
+                                                example: { type: "STRING" }
+                                            },
+                                            required: ["term", "wrong", "explanation", "example"]
+                                        }
+                                    },
+                                    quiz: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                q: { type: "STRING" },
+                                                options: {
+                                                    type: "ARRAY",
+                                                    items: { type: "STRING" }
+                                                },
+                                                answer: { type: "INTEGER" },
+                                                explain: { type: "STRING" }
+                                            },
+                                            required: ["q", "options", "answer", "explain"]
+                                        }
+                                    }
+                                },
+                                required: ["title", "items", "quiz"]
+                            }
+                        }
+                    })
+                }, 5);
+
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('AI 未回傳有效內容');
+
+                const parsed = cleanAndParseJSON(rawText);
+
+                if (!parsed.title || !Array.isArray(parsed.items) || parsed.items.length < 2 || !Array.isArray(parsed.quiz) || parsed.quiz.length < 1) {
+                    throw new Error('AI 回傳格式不完整');
+                }
+
+                const newUnit = {
+                    id: nextId,
+                    type: nextType,
+                    isAI: true,
+                    title: String(parsed.title).trim(),
+                    items: parsed.items.slice(0, 4).map(it => ({
+                        term: String(it.term || '').trim(),
+                        wrong: String(it.wrong || '').trim(),
+                        explanation: String(it.explanation || '').trim(),
+                        example: String(it.example || '').trim()
+                    })),
+                    quiz: parsed.quiz.slice(0, 2).map(q => ({
+                        q: String(q.q || '').trim(),
+                        options: Array.isArray(q.options) ? q.options.slice(0, 4).map(o => String(o)) : ['選項A', '選項B', '選項C', '選項D'],
+                        answer: typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3 ? q.answer : 0,
+                        explain: String(q.explain || '').trim()
+                    }))
+                };
+
+                aiUnitsMap.set(newUnit.id, newUnit);
+                rebuildUnitsList();
+                updateGlobalStats();
+                renderUnitsGrid();
+                await saveAIUnitToCloud(newUnit);
+
+                showToast(
+                    `✨ 第 ${newUnit.id} 單元已生成！`,
+                    `已新增【${newUnit.title}】並自動同步存檔。`,
+                    'ai'
+                );
+
+                const noticeEl = document.getElementById('all-done-ai-notice');
+                if (isAuto && noticeEl && !noticeEl.classList.contains('hidden')) {
+                    noticeEl.innerHTML = `
+                        <div class="font-bold text-emerald-800">🎉 AI 已為你加開第 ${newUnit.id} 單元：${newUnit.title}！</div>
+                        <p class="text-xs text-indigo-700 mt-1">點擊下方「前往下一個單元」即可立即挑戰。</p>
+                    `;
+                }
+            } catch (err) {
+                console.error('AI 生成單元失敗：', err);
+                const msg = err.message || '網路或服務忙碌';
+                if (msg.includes('HTTP 403') || msg.includes('HTTP 400') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY')) {
+                    openSettingsModal();
+                    showToast(
+                        '🔑 需要有效的 Gemini API Key',
+                        '偵測到金鑰權限不足，請在設定視窗確認你的 Google AI Studio 金鑰後再試。',
+                        'error'
+                    );
+                } else if (msg.includes('HTTP 404') || msg.includes('no longer available')) {
+                    openSettingsModal();
+                    showToast(
+                        '🔄 請切換新版 AI 模型',
+                        '目前選用的模型已不支援新金鑰，請在設定中改選 gemini-3.8-flash 或 gemini-3.5-flash-lite 後儲存重試。',
+                        'error'
+                    );
+                } else {
+                    showToast(
+                        '⚠️ AI 暫時無法新增單元',
+                        `原因：${msg}，請稍後再點一次重試。`,
+                        'error'
+                    );
+                }
+            } finally {
+                isGeneratingAI = false;
+                if (banner) banner.classList.add('hidden');
+                if (headerBtn) {
+                    headerBtn.disabled = false;
+                    headerBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        /* ==================== 將事件函式掛載至全域 window ==================== */
+        window.openMistakesModal = openMistakesModal;
+        window.closeMistakesModal = closeMistakesModal;
+        window.removeMistake = removeMistake;
+        window.openSettingsModal = openSettingsModal;
+        window.closeSettingsModal = closeSettingsModal;
+        window.saveApiSettings = saveApiSettings;
+        window.clearApiKey = clearApiKey;
+        window.exportProgressJSON = exportProgressJSON;
+        window.importProgressJSON = importProgressJSON;
+        window.triggerAIGenerateUnit = triggerAIGenerateUnit;
+        window.setFilter = setFilter;
+        window.openUnit = openUnit;
+        window.backToDashboard = backToDashboard;
+        window.switchUnitMode = switchUnitMode;
+        window.toggleStudyCloze = toggleStudyCloze;
+        window.nextUnitQuestion = nextUnitQuestion;
+        window.goToNextUnfinishedUnit = goToNextUnfinishedUnit;
+
+        /* ==================== 啟動初始化 ==================== */
+        initCloudSync();
+    </script>
+</body>
+</html>
