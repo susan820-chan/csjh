@@ -143,86 +143,8 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- 卡片 1：國文字音字形（連結至 17_chinese.html） -->
-                    <div class="group bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl hover:border-amber-300 transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                                    國文力
-                                </span>
-                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    約 2～3 分鐘
-                                </span>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-amber-600 transition-colors">
-                                字音字形｜別再寫錯字特訓
-                            </h3>
-                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                                國中段考與會考最容易失分的形近字、多音字大集合！透過關卡快速抓出視覺盲點。
-                            </p>
-                            <div class="flex flex-wrap gap-2 mt-4">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">基礎～會考高頻</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">跨年段適用</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                            <a href="17_chinese.html" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-200 active:scale-95 transition-all">
-                                <span>開始闖關</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                </svg>
-                            </a>
-                            <button onclick="openAddMistakeModal('國文力')" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" title="快速記錄國文錯題">
-                                + 記錯題
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 卡片 2：英文片語（內建搶先試玩，未來可直接換成獨立 html 連結） -->
-                    <div class="group bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl hover:border-sky-300 transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
-                                    英文力
-                                </span>
-                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                                    <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
-                                    3 題快閃試玩
-                                </span>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-sky-600 transition-colors">
-                                英文片語｜情境秒殺挑戰
-                            </h3>
-                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                                總是搞混 look for、look after 跟 look up 嗎？從生活情境句秒懂高頻片語，答錯還能一鍵存進錯題本！
-                            </p>
-                            <div class="flex flex-wrap gap-2 mt-4">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">會考核心片語</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">自動收錄錯題</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                            <!-- 未來做好英文片語獨立網頁後，可將此 button 改為 <a href="english_phrases.html"> -->
-                            <button onclick="openEnglishDemo()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-200 active:scale-95 transition-all">
-                                <span>搶先試玩 3 題</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                </svg>
-                            </button>
-                            <button onclick="openAddMistakeModal('英文力')" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" title="快速記錄英文錯題">
-                                + 記錯題
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <!-- 卡片由下方 JavaScript 的 GAMES_LIST 自動產生（想新增網頁請直接編輯 GAMES_LIST） -->
+                <div id="home-games-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
 
             <!-- 錯題本引導區塊 -->
@@ -254,29 +176,8 @@
                 <p class="text-amber-50 text-sm sm:text-base mt-1.5">扎實累積字音、字形與語文常識，打好會考國文基本功。</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 國文遊戲 1：17_chinese.html -->
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">基礎～會考高頻</span>
-                            <span class="text-xs font-semibold text-slate-400">約 2～3 分鐘</span>
-                        </div>
-                        <h3 class="text-lg font-extrabold text-slate-900">字音字形大挑戰</h3>
-                        <p class="text-sm text-slate-600 mt-2">針對國中常見易錯字音與形近字設計的互動闖關遊戲。</p>
-                    </div>
-                    <div class="mt-6 flex gap-2">
-                        <a href="17_chinese.html" class="flex-1 text-center py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-colors">
-                            進入遊戲
-                        </a>
-                        <button onclick="openAddMistakeModal('國文力')" class="py-3 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
-                            記錯題
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 未來擴充國文單元時，可直接複製上方卡片區塊 -->
-            </div>
+            <!-- 國文力卡片由 GAMES_LIST 自動產生 -->
+            <div id="chinese-games-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
         <!-- ==================== 分頁 3：英文力 ==================== -->
@@ -287,27 +188,8 @@
                 <p class="text-sky-50 text-sm sm:text-base mt-1.5">掌握高頻動詞片語與實用句型，閱讀測驗與克漏字不再卡關。</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 英文遊戲 1：片語搶先試玩 -->
-                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">會考核心片語</span>
-                            <span class="text-xs font-semibold text-slate-400">3 題快閃體驗</span>
-                        </div>
-                        <h3 class="text-lg font-extrabold text-slate-900">英文片語情境挑戰</h3>
-                        <p class="text-sm text-slate-600 mt-2">精選國中必背動詞片語，支援答錯一鍵加入錯題本。</p>
-                    </div>
-                    <div class="mt-6 flex gap-2">
-                        <button onclick="openEnglishDemo()" class="flex-1 text-center py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition-colors">
-                            搶先試玩
-                        </button>
-                        <button onclick="openAddMistakeModal('英文力')" class="py-3 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
-                            記錯題
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <!-- 英文力卡片由 GAMES_LIST 自動產生 -->
+            <div id="english-games-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
         <!-- ==================== 分頁 4：錯題本 ==================== -->
@@ -402,24 +284,7 @@
         </div>
     </div>
 
-    <!-- ==================== 彈窗 2：英文片語 3 題快閃體驗 Modal ==================== -->
-    <div id="english-demo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-4">
-                <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">英文片語・快閃試玩</span>
-                <button onclick="closeEnglishDemo()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <div id="english-demo-body">
-                <!-- 由 JS 渲染題目 -->
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 彈窗 3：確認刪除 Modal（取代 confirm） ==================== -->
+    <!-- ==================== 彈窗 2：確認刪除 Modal（取代 confirm） ==================== -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
@@ -498,33 +363,65 @@
             }
         ];
 
-        // 英文片語快閃體驗題庫
-        const ENGLISH_DEMO_QUESTIONS = [
+        /**
+         * =====================================================================
+         * 【網站遊戲與練習單元總表 — 新增網頁只要改這裡！】
+         * =====================================================================
+         * 之後只要做好新的 .html 網頁，把它放到跟 index.html 同一個資料夾，
+         * 再複製下面其中一個 { ... } 區塊貼到陣列裡即可！
+         * 系統會自動把卡片同時加到「對應科目專區」與「首頁熱門區（若 featured: true）」。
+         *
+         * 欄位說明：
+         * - title    : 卡片標題
+         * - subject  : 所屬科目，請填 '國文力' 或 '英文力'（會自動套用對應配色）
+         * - url      : 網頁檔案名稱（例如 '17_chinese.html'、'english_phrases.html'）
+         * - time     : 預計花費時間（顯示在卡片右上角，吸引學生點擊）
+         * - level    : 難度或年段標籤（例如 '基礎～會考高頻'、'七年級適用'）
+         * - desc     : 簡短介紹（1～2 句即可）
+         * - tags     : 額外特色小標籤（陣列，可放 1～3 個）
+         * - featured : 設為 true 就會同時出現在「首頁熱門特訓關卡」；false 則只出現在科目專區
+         * =====================================================================
+         */
+        const GAMES_LIST = [
             {
-                q: 'My mom is busy today, so I have to _______ my little sister at home.',
-                options: ['look after', 'look up', 'look for', 'look out'],
-                answer: 'look after',
-                explain: 'look after 表示「照顧」；look for 是尋找，look up 是查閱。'
+                title: '字音字形｜別再寫錯字特訓',
+                subject: '國文力',
+                url: '17_chinese.html',
+                time: '約 2～3 分鐘',
+                level: '基礎～會考高頻',
+                desc: '國中段考與會考最容易失分的形近字、多音字大集合！透過遊戲化關卡快速抓出視覺盲點。',
+                tags: ['基礎～會考高頻', '跨年段適用'],
+                featured: true
             },
             {
-                q: 'Never _______! Keep practicing and you will get better.',
-                options: ['give up', 'put off', 'turn down', 'run out'],
-                answer: 'give up',
-                explain: 'give up 表示「放棄」；put off 是延期，turn down 是拒絕/調小聲。'
-            },
-            {
-                q: 'We had to _______ the baseball game because of the heavy rain.',
-                options: ['call off', 'take off', 'show off', 'get off'],
-                answer: 'call off',
-                explain: 'call off 表示「取消」；take off 是起飛/脫下，show off 是炫耀。'
+                title: '英文片語｜生活情境大冒險',
+                subject: '英文力',
+                url: 'english_phrases.html',
+                time: '約 2 分鐘・8 題',
+                level: '七～九年級分級',
+                desc: '珍奶賣完、段考拖延症、體育課下雨取消…從爆笑日常情境秒記 24 個會考核心片語，答錯還會自動存進錯題本！',
+                tags: ['會考核心片語', '語音朗讀', '自動寫入錯題本'],
+                featured: true
             }
+
+            /* === 【新增網頁複製範本】要加新遊戲時，把這段註解取消並修改內容即可 ===
+            ,{
+                title: '成語接龍｜四字成語快閃賽',
+                subject: '國文力',              // 填 '國文力' 或 '英文力'
+                url: '18_idioms.html',          // 改成你的新網頁檔名
+                time: '約 3 分鐘',
+                level: '進階・八年級起',
+                desc: '精選國中必考易混淆成語，透過情境例句輕鬆掌握用法。',
+                tags: ['成語特訓', '會考常考'],
+                featured: true                  // true = 首頁也顯示；false = 只在科目專區顯示
+            }
+            */
         ];
-        let demoIndex = 0;
-        let demoScore = 0;
 
         // ==================== 初始化 ====================
         window.addEventListener('DOMContentLoaded', () => {
             loadMistakes();
+            renderAllGameCards();
             switchTab('home');
             setMistakeFilter('all');
             updateBadgesAndStats();
@@ -761,97 +658,84 @@
             closeConfirmModal();
         });
 
-        // ==================== 英文片語快閃試玩 ====================
-        function openEnglishDemo() {
-            demoIndex = 0;
-            demoScore = 0;
-            document.getElementById('english-demo-modal').classList.remove('hidden');
-            renderEnglishDemoQuestion();
+        // ==================== 自動渲染各科遊戲卡片 ====================
+        function renderAllGameCards() {
+            const homeGrid = document.getElementById('home-games-grid');
+            const chineseGrid = document.getElementById('chinese-games-grid');
+            const englishGrid = document.getElementById('english-games-grid');
+
+            // 1. 首頁熱門特訓關卡（只顯示 featured: true 的項目）
+            const featuredGames = GAMES_LIST.filter(g => g.featured);
+            homeGrid.innerHTML = featuredGames.map(g => createGameCardHtml(g, true)).join('');
+
+            // 2. 國文力專區
+            const chineseGames = GAMES_LIST.filter(g => g.subject === '國文力');
+            chineseGrid.innerHTML = chineseGames.map(g => createGameCardHtml(g, false)).join('');
+
+            // 3. 英文力專區
+            const englishGames = GAMES_LIST.filter(g => g.subject === '英文力');
+            englishGrid.innerHTML = englishGames.map(g => createGameCardHtml(g, false)).join('');
         }
 
-        function closeEnglishDemo() {
-            document.getElementById('english-demo-modal').classList.add('hidden');
-        }
-
-        function renderEnglishDemoQuestion() {
-            const body = document.getElementById('english-demo-body');
-            if (demoIndex >= ENGLISH_DEMO_QUESTIONS.length) {
-                body.innerHTML = `
-                    <div class="text-center py-4 space-y-4">
-                        <div class="text-5xl">🏆</div>
-                        <h3 class="text-xl font-black text-slate-900">挑戰完成！</h3>
-                        <p class="text-slate-600 text-sm">你答對了 <span class="text-sky-600 font-black text-lg">${demoScore} / ${ENGLISH_DEMO_QUESTIONS.length}</span> 題！</p>
-                        <div class="flex gap-2.5 pt-2">
-                            <button onclick="openEnglishDemo()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">再玩一次</button>
-                            <button onclick="closeEnglishDemo(); switchTab('mistakes')" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">去錯題本看看</button>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            const item = ENGLISH_DEMO_QUESTIONS[demoIndex];
-            body.innerHTML = `
-                <div class="space-y-4">
-                    <div class="text-xs font-bold text-slate-400">第 ${demoIndex + 1} / ${ENGLISH_DEMO_QUESTIONS.length} 題</div>
-                    <p class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${escapeHtml(item.q)}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="demo-options">
-                        ${item.options.map(opt => `
-                            <button onclick="checkEnglishDemoAnswer('${opt}')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left font-bold text-sm text-slate-700 transition-all">
-                                ${escapeHtml(opt)}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div id="demo-feedback" class="hidden rounded-2xl p-4 text-sm space-y-2"></div>
-                </div>
-            `;
-        }
-
-        function checkEnglishDemoAnswer(selected) {
-            const item = ENGLISH_DEMO_QUESTIONS[demoIndex];
-            const isCorrect = selected === item.answer;
-            if (isCorrect) demoScore++;
-
-            // 停用選項按鈕
-            document.querySelectorAll('#demo-options button').forEach(btn => {
-                btn.disabled = true;
-                if (btn.textContent.trim() === item.answer) {
-                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
-                } else if (btn.textContent.trim() === selected && !isCorrect) {
-                    btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+        // 依科目自動套用配色並產生卡片 HTML
+        function createGameCardHtml(game, isHomeCard) {
+            const isChinese = game.subject === '國文力';
+            const theme = isChinese
+                ? {
+                    borderHover: 'hover:border-amber-300',
+                    badge: 'bg-amber-100 text-amber-800',
+                    iconText: 'text-amber-500',
+                    titleHover: 'group-hover:text-amber-600',
+                    btn: 'bg-amber-500 hover:bg-amber-600 shadow-amber-200'
                 }
-            });
+                : {
+                    borderHover: 'hover:border-sky-300',
+                    badge: 'bg-sky-100 text-sky-800',
+                    iconText: 'text-sky-500',
+                    titleHover: 'group-hover:text-sky-600',
+                    btn: 'bg-sky-600 hover:bg-sky-700 shadow-sky-200'
+                };
 
-            const feedback = document.getElementById('demo-feedback');
-            feedback.classList.remove('hidden');
-            feedback.className = `rounded-2xl p-4 text-sm space-y-3 ${isCorrect ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`;
+            const tagsHtml = (game.tags || [])
+                .map(tag => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${escapeHtml(tag)}</span>`)
+                .join('');
 
-            feedback.innerHTML = `
-                <div class="font-extrabold">${isCorrect ? '✅ 答對了！' : `❌ 答錯了，正確答案是「${item.answer}」`}</div>
-                <p class="text-xs leading-relaxed opacity-90">${escapeHtml(item.explain)}</p>
-                <div class="flex flex-wrap gap-2 pt-1">
-                    ${!isCorrect ? `<button onclick="quickSaveDemoMistake(${demoIndex}, this)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">+ 收進錯題本</button>` : ''}
-                    <button onclick="demoIndex++; renderEnglishDemoQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold ml-auto">下一題 →</button>
+            return `
+                <div class="group bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl ${theme.borderHover} transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${theme.badge}">
+                                ${escapeHtml(isHomeCard ? game.subject : game.level)}
+                            </span>
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                                <svg class="w-4 h-4 ${theme.iconText}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                ${escapeHtml(game.time)}
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 ${theme.titleHover} transition-colors">
+                            ${escapeHtml(game.title)}
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            ${escapeHtml(game.desc)}
+                        </p>
+                        ${isHomeCard && tagsHtml ? `<div class="flex flex-wrap gap-2 mt-4">${tagsHtml}</div>` : ''}
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <a href="${escapeHtml(game.url)}" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl ${theme.btn} text-white font-bold text-sm shadow-md active:scale-95 transition-all">
+                            <span>開始闖關</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        <button onclick="openAddMistakeModal('${escapeHtml(game.subject)}')" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" title="快速記錄${escapeHtml(game.subject)}錯題">
+                            + 記錯題
+                        </button>
+                    </div>
                 </div>
             `;
-        }
-
-        function quickSaveDemoMistake(idx, btnEl) {
-            const item = ENGLISH_DEMO_QUESTIONS[idx];
-            mistakes.unshift({
-                id: Date.now(),
-                subject: '英文力',
-                question: item.q,
-                answer: item.answer,
-                note: item.explain,
-                mastered: false,
-                date: new Date().toLocaleDateString('zh-TW')
-            });
-            saveMistakes();
-            btnEl.disabled = true;
-            btnEl.textContent = '✓ 已加入錯題本';
-            btnEl.classList.replace('bg-rose-600', 'bg-emerald-600');
-            showToast('已自動收進錯題本！');
         }
 
         // ==================== 工具函式 ====================

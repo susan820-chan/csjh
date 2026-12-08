@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文片語｜生活情境大冒險</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 用於遊戲音效（免外部音檔） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 載入字體：Nunito (活潑英文字體) + Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 遊戲專屬動態效果與立體按鈕樣式 */
+        body {
+            background: radial-gradient(circle at top left, #e0f2fe 0%, #f8fafc 45%, #ede9fe 100%);
+        }
+
+        .game-btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.12);
+        }
+        .game-btn-3d:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(15, 23, 42, 0.14);
+        }
+        .game-btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+        }
+
+        .primary-btn-3d {
+            box-shadow: 0 5px 0 #0369a1;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .primary-btn-3d:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0369a1;
+        }
+        .primary-btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0369a1;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        @keyframes comboPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.22) rotate(-3deg); }
+            100% { transform: scale(1); }
+        }
+        .animate-combo {
+            animation: comboPulse 0.35s ease-out;
+        }
+
+        /* 翻轉片語卡片樣式 */
+        .flashcard-inner {
+            transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>回首頁</span>
+                </a>
+                <div class="hidden sm:block h-5 w-px bg-slate-200"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xl" aria-hidden="true">🚀</span>
+                    <span class="font-black text-slate-900 text-sm sm:text-base tracking-tight">英文片語大冒險</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 音效開關 -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" title="開啟/關閉遊戲音效" aria-label="切換音效">
+                    <span id="sound-icon" class="text-base leading-none">🔊</span>
+                </button>
+                <!-- 圖鑑切換按鈕 -->
+                <button id="deck-nav-btn" onclick="openStudyDeck()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span>片語圖鑑</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主遊戲容器 ==================== -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- ==================== 畫面 1：開始大廳 ==================== -->
+        <section id="screen-start" class="animate-pop space-y-6">
+            <!-- Hero 標題卡 -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white p-6 sm:p-8 shadow-xl shadow-sky-200/70">
+                <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/15 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-cyan-300/20 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div class="space-y-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold tracking-wide">
+                            ✨ 國中會考核心 × 生活趣味情境
+                        </span>
+                        <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                            英文片語・生活大冒險
+                        </h1>
+                        <p class="text-sky-100 text-sm sm:text-base max-w-lg leading-relaxed">
+                            珍奶賣完了、段考熬夜、體育課下雨取消…從最貼近國中生日常的爆笑情境秒記片語！每局 8 題，約 2 分鐘完賽。
+                        </p>
+                    </div>
+                    <div class="shrink-0 flex sm:flex-col items-center justify-center bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-5 py-3.5 text-center gap-3 sm:gap-1">
+                        <div class="text-xs font-bold text-sky-100">歷史最高分</div>
+                        <div id="best-score-display" class="text-3xl font-black text-amber-300">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 選擇關卡主題 -->
+            <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                    <span>🎯</span> 選擇挑戰主題
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="category-grid">
+                    <!-- 主題 1：綜合隨機 -->
+                    <button onclick="selectCategory('all')" data-cat="all" class="cat-card text-left p-5 rounded-2xl bg-white border-2 border-sky-500 ring-4 ring-sky-100 shadow-sm transition-all flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-100 text-2xl flex items-center justify-center shrink-0">🎲</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-extrabold text-slate-900">綜合大亂鬥</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-700">全部 24 題抽考</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">混合所有生活與會考高頻片語，最適合每天 2 分鐘刷題！</p>
+                        </div>
+                    </button>
+
+                    <!-- 主題 2：校園與日常 -->
+                    <button onclick="selectCategory('daily')" data-cat="daily" class="cat-card text-left p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-300 shadow-sm transition-all flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">🧋</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-extrabold text-slate-900">校園與生活日常</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">基礎・七年級起</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">照顧寵物、約出去玩、拖延作業、手機沒電等超實用片語。</p>
+                        </div>
+                    </button>
+
+                    <!-- 主題 3：人際與心情 -->
+                    <button onclick="selectCategory('social')" data-cat="social" class="cat-card text-left p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-pink-300 shadow-sm transition-all flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 text-2xl flex items-center justify-center shrink-0">💬</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-extrabold text-slate-900">麻吉與心情劇場</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-pink-100 text-pink-700">進階・八年級起</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">吵架和好、替朋友打氣、愛炫耀、可以依靠的好麻吉。</p>
+                        </div>
+                    </button>
+
+                    <!-- 主題 4：會考高頻衝刺 -->
+                    <button onclick="selectCategory('exam')" data-cat="exam" class="cat-card text-left p-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-violet-300 shadow-sm transition-all flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-100 text-2xl flex items-center justify-center shrink-0">🔥</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-extrabold text-slate-900">會考高頻大魔王</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-100 text-violet-700">挑戰・九年級必備</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">克漏字常客！想出點子、努力終有回報、克服困難一次搞定。</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 設定列與開始按鈕 -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <label class="flex items-center gap-3 cursor-pointer select-none">
+                    <input type="checkbox" id="auto-save-mistake" checked class="w-5 h-5 rounded-lg text-sky-600 border-slate-300 focus:ring-sky-500">
+                    <div>
+                        <span class="block text-sm font-bold text-slate-800">答錯時自動寫入「首頁錯題本」</span>
+                        <span class="block text-xs text-slate-500">自動同步至本機錯題紀錄，考前複習免手動輸入</span>
+                    </div>
+                </label>
+
+                <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-base sm:text-lg primary-btn-3d flex items-center justify-center gap-2 shrink-0">
+                    <span>開始闖關</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2：答題闖關畫面 ==================== -->
+        <section id="screen-play" class="hidden space-y-5">
+            <!-- 頂部狀態列：進度條、分數、Combo -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 text-sm font-extrabold">
+                    <div class="flex items-center gap-2">
+                        <button onclick="returnToStart()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors">
+                            ✕ 退出
+                        </button>
+                        <span id="play-progress-text" class="text-slate-600">第 1 / 8 題</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="combo-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 text-xs sm:text-sm font-black flex items-center gap-1">
+                            <span>🔥</span>
+                            <span id="combo-count">0</span> 連擊
+                        </div>
+                        <div class="px-3 py-1 rounded-xl bg-sky-50 text-sky-700 font-black">
+                            分數 <span id="play-score">0</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 進度條 -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="play-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+            </div>
+
+            <!-- 情境題目卡片 -->
+            <div id="question-card" class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-lg shadow-slate-200/50 space-y-6">
+                <!-- 情境標籤與發音按鈕 -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="q-emoji" class="text-2xl sm:text-3xl">🧋</span>
+                        <span id="q-scene" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-xs font-extrabold">
+                            飲料店危機
+                        </span>
+                        <span id="q-level" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+                            基礎
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleHint()" id="hint-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 text-xs font-bold transition-colors flex items-center gap-1">
+                            <span>💡</span> <span>中文提示</span>
+                        </button>
+                        <button onclick="speakCurrentSentence(false)" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition-colors flex items-center gap-1" title="朗讀英文句子">
+                            <span>🔊</span> <span>唸句子</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 英文題目 -->
+                <div class="space-y-3">
+                    <p id="q-sentence" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-relaxed tracking-wide">
+                        <!-- JS 動態填入 -->
+                    </p>
+                    <p id="q-hint-box" class="hidden text-sm font-medium text-amber-800 bg-amber-50/90 border border-amber-200/70 rounded-2xl px-4 py-2.5 animate-pop">
+                        <!-- JS 動態填入中文情境提示 -->
+                    </p>
+                </div>
+
+                <!-- 四個選項按鈕 -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                    <!-- JS 動態填入 -->
+                </div>
+
+                <!-- 答題後解析回饋區 -->
+                <div id="feedback-box" class="hidden rounded-2xl p-5 space-y-3 animate-pop border-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div id="feedback-title" class="text-base sm:text-lg font-black flex items-center gap-2"></div>
+                        <button onclick="speakCurrentSentence(true)" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-slate-700 text-xs font-bold shadow-sm transition-colors flex items-center gap-1">
+                            <span>🔊</span> 聽完整發音
+                        </button>
+                    </div>
+                    <p id="feedback-meaning" class="text-sm font-extrabold"></p>
+                    <p id="feedback-explain" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/10">
+                        <div id="mistake-action-area"></div>
+                        <button id="next-q-btn" onclick="nextQuestion()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-transform active:scale-95 ml-auto flex items-center gap-1.5">
+                            <span>下一題</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-xs text-slate-400 hidden sm:block">
+                小技巧：電腦版可直接按鍵盤 <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-bold text-slate-600">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-bold text-slate-600">4</kbd> 選答案，按 <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-bold text-slate-600">Enter</kbd> 進入下一題
+            </p>
+        </section>
+
+        <!-- ==================== 畫面 3：結算成績單 ==================== -->
+        <section id="screen-result" class="hidden animate-pop space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xl text-center space-y-5">
+                <div id="result-stars" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+                <div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-900">太神啦！片語大師！</h2>
+                    <p id="result-subtitle" class="text-sm text-slate-500 mt-1">這些生活片語完全難不倒你！</p>
+                </div>
+
+                <!-- 數據卡 -->
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                    <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
+                        <div id="res-score" class="text-2xl sm:text-3xl font-black text-sky-600">0</div>
+                        <div class="text-xs font-bold text-slate-500 mt-0.5">總分</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+                        <div id="res-accuracy" class="text-2xl sm:text-3xl font-black text-emerald-600">0%</div>
+                        <div class="text-xs font-bold text-slate-500 mt-0.5">答對率</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+                        <div id="res-combo" class="text-2xl sm:text-3xl font-black text-amber-600">0</div>
+                        <div class="text-xs font-bold text-slate-500 mt-0.5">最高連擊</div>
+                    </div>
+                </div>
+
+                <!-- 操作按鈕 -->
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="startGame()" class="px-7 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm sm:text-base primary-btn-3d">
+                        🔄 再玩一局
+                    </button>
+                    <button onclick="returnToStart()" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition-colors">
+                        換個主題
+                    </button>
+                    <a href="index.html" class="px-6 py-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm sm:text-base transition-colors">
+                        📒 去首頁看錯題本
+                    </a>
+                </div>
+            </div>
+
+            <!-- 本局片語複習清單 -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <span>📝</span> 本局片語總整理
+                </h3>
+                <div id="result-review-list" class="space-y-3">
+                    <!-- JS 動態產生 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 4：片語圖鑑（翻卡複習） ==================== -->
+        <section id="screen-deck" class="hidden animate-pop space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                        <span>📖</span> 國中必背生活片語圖鑑
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">點擊卡片即可翻面看例句與記憶小撇步，考前快速瀏覽超好用！</p>
+                </div>
+                <button onclick="returnToStart()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors shrink-0">
+                    ← 回到遊戲大廳
+                </button>
+            </div>
+
+            <!-- 圖鑑篩選 -->
+            <div class="flex flex-wrap gap-2" id="deck-filters">
+                <button onclick="renderDeck('all')" data-deck="all" class="deck-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white">全部 (24)</button>
+                <button onclick="renderDeck('daily')" data-deck="daily" class="deck-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200">🧋 校園日常</button>
+                <button onclick="renderDeck('social')" data-deck="social" class="deck-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200">💬 麻吉心情</button>
+                <button onclick="renderDeck('exam')" data-deck="exam" class="deck-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200">🔥 會考高頻</button>
+            </div>
+
+            <!-- 翻卡清單 -->
+            <div id="deck-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS 動態產生 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== Toast 提示訊息 ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl">
+            <span id="toast-msg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- ==================== 核心 JavaScript ==================== -->
+    <script>
+        /**
+         * 與 index.html 共用的錯題本 LocalStorage Key
+         */
+        const MISTAKE_STORAGE_KEY = 'junior_skills_mistakes';
+        const BEST_SCORE_KEY = 'junior_english_phrases_best';
+        const QUESTIONS_PER_ROUND = 8;
+
+        /**
+         * 24 題國中生生活趣味英文片語題庫
+         * category: 'daily' (校園日常) | 'social' (麻吉心情) | 'exam' (會考高頻)
+         */
+        const PHRASE_BANK = [
+            // --- 校園與生活日常 (daily) ---
+            {
+                id: 'p1',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🧋',
+                scene: '手搖飲危機',
+                phrase: 'run out of',
+                meaning: '用完、賣光',
+                sentence: 'Oh no! The bubble tea shop just _______ pearls. I have to order pudding instead.',
+                hint: '天啊！這家珍奶店剛「用完」珍珠，我只好改點布丁了。',
+                options: ['ran out of', 'looked after', 'put off', 'showed off'],
+                answer: 'ran out of',
+                explain: 'run out of（過去式 ran out of）表示「把……用光、賣完」，超常用在電池沒電、錢花光或珍珠賣完！'
+            },
+            {
+                id: 'p2',
+                category: 'daily',
+                level: '基礎',
+                emoji: '📚',
+                scene: '拖延症發作',
+                phrase: 'put off',
+                meaning: '延期、拖延',
+                sentence: "Don't _______ your science homework until Sunday night, or you won't sleep!",
+                hint: '別把自然作業「拖延」到星期天晚上，不然你會沒得睡喔！',
+                options: ['put off', 'take off', 'turn on', 'pick up'],
+                answer: 'put off',
+                explain: 'put off = 延後、拖延。把事情一直往後「放(put)掉(off)」，就是拖延啦！'
+            },
+            {
+                id: 'p3',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🐶',
+                scene: '鏟屎官日常',
+                phrase: 'look after',
+                meaning: '照顧',
+                sentence: 'My parents went to Tainan for the weekend, so I have to _______ our naughty dog.',
+                hint: '爸媽週末去台南玩，所以我得在家「照顧」我們家那隻調皮的狗。',
+                options: ['look after', 'look up', 'look for', 'look out'],
+                answer: 'look after',
+                explain: 'look after = take care of（照顧）。注意區分：look for（尋找）、look up（查字典）、look out（小心）。'
+            },
+            {
+                id: 'p4',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🎧',
+                scene: '耳機音量警告',
+                phrase: 'turn down',
+                meaning: '調小聲；拒絕',
+                sentence: 'Could you _______ the music a bit? I am trying to memorize English vocabulary!',
+                hint: '你可以把音樂「調小聲」一點嗎？我正在努力背英文單字耶！',
+                options: ['turn down', 'turn on', 'turn up', 'turn around'],
+                answer: 'turn down',
+                explain: 'turn down 除了「調低音量/溫度」，在會考也很常考「拒絕別人的邀請或提議」喔！'
+            },
+            {
+                id: 'p5',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🛍️',
+                scene: '段考解放日',
+                phrase: 'hang out',
+                meaning: '（和朋友）出去晃晃、聚在一起',
+                sentence: 'After the final exam, my classmates and I plan to _______ at the night market.',
+                hint: '期末考結束後，我和同學計畫去夜市「逛逛、聚一聚」。',
+                options: ['hang out', 'give up', 'stay up', 'check out'],
+                answer: 'hang out',
+                explain: 'hang out 是歐美青少年最愛用的口語片語，指和朋友輕鬆地待在一起或出門晃晃。'
+            },
+            {
+                id: 'p6',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🦉',
+                scene: '考前臨時抱佛腳',
+                phrase: 'stay up',
+                meaning: '熬夜',
+                sentence: 'Kevin _______ until 2 a.m. playing mobile games and fell asleep in math class.',
+                hint: 'Kevin「熬夜」打手遊到凌晨兩點，結果在數學課直接睡著。',
+                options: ['stayed up', 'woke up', 'grew up', 'gave up'],
+                answer: 'stayed up',
+                explain: 'stay up（過去式 stayed up）表示「熬夜不睡」，字面就是一直保持「醒著/站著(up)」的狀態。'
+            },
+            {
+                id: 'p7',
+                category: 'daily',
+                level: '基礎',
+                emoji: '📱',
+                scene: '查單字時間',
+                phrase: 'look up',
+                meaning: '查閱（字典、資料）',
+                sentence: 'If you see a weird English slang word online, you can _______ it _______ in a dictionary.',
+                hint: '如果你在網路上看到奇怪的英文俚語，可以去字典裡「查閱」它。',
+                options: ['look ... up', 'look ... for', 'look ... after', 'look ... into'],
+                answer: 'look ... up',
+                explain: 'look up（查資料）是可拆式片語，當受詞是代名詞 it / them 時，一定要放中間：look it up！'
+            },
+            {
+                id: 'p8',
+                category: 'daily',
+                level: '基礎',
+                emoji: '🍱',
+                scene: '忘記帶便當',
+                phrase: 'pick up',
+                meaning: '順道接送；撿起；去拿',
+                sentence: 'It is pouring outside! My dad will _______ me _______ at the school gate after cram school.',
+                hint: '外面下大雨了！補習班下課後，我爸會去校門口「接」我。',
+                options: ['pick ... up', 'put ... on', 'take ... off', 'drop ... off'],
+                answer: 'pick ... up',
+                explain: 'pick up 超萬用：接人（pick me up）、撿東西、買外帶都可以用！代名詞一樣要放中間喔。'
+            },
+
+            // --- 麻吉與心情劇場 (social) ---
+            {
+                id: 'p9',
+                category: 'social',
+                level: '進階',
+                emoji: '🌈',
+                scene: '安慰失落麻吉',
+                phrase: 'cheer up',
+                meaning: '振作起來、開心點',
+                sentence: '_______! Failing one quiz is not the end of the world. Let me buy you fried chicken!',
+                hint: '「振作起來」！考砸一次小考又不是世界末日，我請你吃鹹酥雞！',
+                options: ['Cheer up', 'Hurry up', 'Give up', 'Shut up'],
+                answer: 'Cheer up',
+                explain: 'cheer up 可以安慰別人「開心點」，也可以說 cheer someone up（逗某人開心）。'
+            },
+            {
+                id: 'p10',
+                category: 'social',
+                level: '進階',
+                emoji: '👟',
+                scene: '新球鞋登場',
+                phrase: 'show off',
+                meaning: '炫耀、賣弄',
+                sentence: 'Leo kept walking past our seats just to _______ his brand-new limited edition sneakers.',
+                hint: 'Leo 一直走過我們座位旁邊，只是為了「炫耀」他那雙全新限量球鞋。',
+                options: ['show off', 'call off', 'put off', 'take off'],
+                answer: 'show off',
+                explain: 'show（展示）+ off（張揚地）= 炫耀！如果名詞說 someone is a show-off，就是「愛現鬼」。'
+            },
+            {
+                id: 'p11',
+                category: 'social',
+                level: '進階',
+                emoji: '🤝',
+                scene: '神隊友保證',
+                phrase: 'count on',
+                meaning: '依靠、信賴',
+                sentence: 'You can always _______ Amy. When she promises to finish her part of the report, she does it!',
+                hint: '你永遠可以「信賴」Amy。只要她答應做完報告的份內工作，她就一定會做到！',
+                options: ['count on', 'try on', 'put on', 'hold on'],
+                answer: 'count on',
+                explain: 'count on = depend on（依靠、指望）。心裡「算準(count)」這個人靠得住！'
+            },
+            {
+                id: 'p12',
+                category: 'social',
+                level: '進階',
+                emoji: '👯',
+                scene: '新班級適應',
+                phrase: 'get along with',
+                meaning: '與……相處融洽',
+                sentence: 'Even though my new deskmate is super quiet, we _______ each other really well.',
+                hint: '雖然我的新同桌超級安靜，但我們彼此「相處得」非常好。',
+                options: ['get along with', 'come up with', 'catch up with', 'run out of'],
+                answer: 'get along with',
+                explain: 'get along (well) with + 人 = 與某人相處融洽。問別人跟新同學合不合得來超好用！'
+            },
+            {
+                id: 'p13',
+                category: 'social',
+                level: '進階',
+                emoji: '💔',
+                scene: '吵架後和好',
+                phrase: 'make up',
+                meaning: '和好；編造（藉口）',
+                sentence: 'Mia and Jenny argued over a comic book yesterday, but they already _______ this morning.',
+                hint: 'Mia 和 Jenny 昨天為了漫畫書吵架，但今天早上就已經「和好」了。',
+                options: ['made up', 'broke up', 'grew up', 'gave up'],
+                answer: 'made up',
+                explain: 'make up 是一詞多義高手：吵架「和好」、幫自己「編造藉口」，或是「化妝」都是它！'
+            },
+            {
+                id: 'p14',
+                category: 'social',
+                level: '進階',
+                emoji: '😔',
+                scene: '大隊接力掉棒',
+                phrase: 'let ... down',
+                meaning: '讓……失望',
+                sentence: "I'm sorry I dropped the baton during the relay race. I didn't mean to _______ the class _______.",
+                hint: '對不起我在大隊接力掉棒了，我不是故意讓全班「失望」的。',
+                options: ['let ... down', 'turn ... down', 'write ... down', 'calm ... down'],
+                answer: 'let ... down',
+                explain: 'let someone down = disappoint someone（讓某人失望）。心情被「放下來(down)」就是失望。'
+            },
+            {
+                id: 'p15',
+                category: 'social',
+                level: '進階',
+                emoji: '🌟',
+                scene: '崇拜的偶像',
+                phrase: 'look up to',
+                meaning: '尊敬、仰慕',
+                sentence: 'Many students _______ our basketball captain because he studies hard and plays great.',
+                hint: '很多學生都很「仰慕」我們的籃球隊長，因為他會讀書球又打得好。',
+                options: ['look up to', 'look down on', 'look forward to', 'look out for'],
+                answer: 'look up to',
+                explain: '「抬頭仰望(look up to)」就是尊敬、崇拜；相反詞是 look down on（看輕、瞧不起）。'
+            },
+            {
+                id: 'p16',
+                category: 'social',
+                level: '進階',
+                emoji: '🧬',
+                scene: '家族神基因',
+                phrase: 'take after',
+                meaning: '（長相、個性）像某位長輩',
+                sentence: 'Everyone says I _______ my mom because we both love telling terrible dad jokes.',
+                hint: '大家都說我個性很「像」我媽，因為我們都超愛講冷笑話。',
+                options: ['take after', 'look after', 'run after', 'name after'],
+                answer: 'take after',
+                explain: 'take after 專指「遺傳或個性長得像父母長輩」，不要跟 look after（照顧）搞混囉！'
+            },
+
+            // --- 會考高頻大魔王 (exam) ---
+            {
+                id: 'p17',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '🌧️',
+                scene: '體育課悲劇',
+                phrase: 'call off',
+                meaning: '取消',
+                sentence: 'Because of the sudden typhoon, the school had to _______ the outdoor sports day.',
+                hint: '因為突如其來的颱風，學校只好「取消」戶外的運動會。',
+                options: ['call off', 'put off', 'take off', 'get off'],
+                answer: 'call off',
+                explain: 'call off = cancel（取消）。注意對比：put off 是「延期（之後還會辦）」，call off 是直接「取消」！'
+            },
+            {
+                id: 'p18',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '💡',
+                scene: '園遊會攤位點子',
+                phrase: 'come up with',
+                meaning: '想出（主意、辦法）',
+                sentence: 'We need to _______ a creative idea for our school fair booth before Friday!',
+                hint: '我們必須在星期五之前「想出」一個有創意的園遊會攤位點子！',
+                options: ['come up with', 'put up with', 'catch up with', 'get along with'],
+                answer: 'come up with',
+                explain: '會考必考！come up with + 點子/計畫 = 想出好主意。另外 put up with 是「忍受」。'
+            },
+            {
+                id: 'p19',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '✈️',
+                scene: '畢業旅行倒數',
+                phrase: 'look forward to',
+                meaning: '期待（後面接 V-ing 或名詞）',
+                sentence: 'Every 9th grader is _______ going on the graduation trip to Kenting next month!',
+                hint: '每個九年級生都超「期待」下個月去墾丁的畢業旅行！',
+                options: ['looking forward to', 'looking up to', 'getting used to', 'paying attention to'],
+                answer: 'looking forward to',
+                explain: '超級陷阱題！look forward to 的 to 是「介系詞」，所以後面如果接動詞一定要加 -ing（going）！'
+            },
+            {
+                id: 'p20',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '🏆',
+                scene: '努力終有回報',
+                phrase: 'pay off',
+                meaning: '得到回報、成功',
+                sentence: 'All those months of practicing English listening finally _______ when she got an A++!',
+                hint: '好幾個月練習英聽的努力終於「獲得回報」，她拿到了 A++！',
+                options: ['paid off', 'called off', 'put off', 'showed off'],
+                answer: 'paid off',
+                explain: 'pay off（過去式 paid off）除了「還清債務」，在會考閱讀最常考「努力沒有白費、獲得回報」。'
+            },
+            {
+                id: 'p21',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '🧩',
+                scene: '數學壓軸題',
+                phrase: 'figure out',
+                meaning: '想通、弄明白、算出',
+                sentence: 'This geometry problem is so tricky! It took me twenty minutes to _______ the answer.',
+                hint: '這題幾何也太刁鑽了吧！我花了二十分鐘才「算出、弄懂」答案。',
+                options: ['figure out', 'find out', 'work out', 'point out'],
+                answer: 'figure out',
+                explain: 'figure out 強調「經過思考與推敲後終於想通或解出難題」；point out 則是「指出」。'
+            },
+            {
+                id: 'p22',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '🤒',
+                scene: '感冒快點好',
+                phrase: 'get over',
+                meaning: '克服、從（生病／難過）中恢復',
+                sentence: 'Drink more warm water and rest well. You will _______ your bad cold soon.',
+                hint: '多喝溫開水好好休息，你很快就會從重感冒中「康復」的。',
+                options: ['get over', 'get off', 'get on', 'get through'],
+                answer: 'get over',
+                explain: 'get over 像「跨過(over)」一道障礙，常用於從感冒康復，或走出失戀、考試失利的陰影。'
+            },
+            {
+                id: 'p23',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '🏃',
+                scene: '補進度大作戰',
+                phrase: 'catch up with',
+                meaning: '趕上、追上',
+                sentence: 'I missed three days of school because of the flu, so I have to study hard to _______ the class.',
+                hint: '我因為流感請了三天假，所以得認真讀書才能「趕上」班上進度。',
+                options: ['catch up with', 'come up with', 'keep up with', 'get along with'],
+                answer: 'catch up with',
+                explain: 'catch up with = 從落後中「追上、趕上」某人或進度；如果本來就並肩齊行則是 keep up with。'
+            },
+            {
+                id: 'p24',
+                category: 'exam',
+                level: '會考高頻',
+                emoji: '💪',
+                scene: '熱血不放棄',
+                phrase: 'give up',
+                meaning: '放棄',
+                sentence: 'Even though the 800-meter run was exhausting, nobody in our class _______ halfway.',
+                hint: '雖然 800 公尺跑步累到爆，但我們班沒有人在半路「放棄」。',
+                options: ['gave up', 'gave in', 'gave away', 'gave out'],
+                answer: 'gave up',
+                explain: 'give up（過去式 gave up）後面若接動詞要加 V-ing（give up running）。give away 是「贈送/洩漏秘密」。'
+            }
+        ];
+
+        // ==================== 遊戲狀態變數 ====================
+        let selectedCategory = 'all';
+        let roundQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctCount = 0;
+        let roundHistory = [];
+        let isAnswered = false;
+        let soundEnabled = true;
+        let synth = null;
+
+        // ==================== 初始化 ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBestScoreDisplay();
+            setupKeyboardShortcuts();
+        });
+
+        function updateBestScoreDisplay() {
+            try {
+                const best = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10);
+                document.getElementById('best-score-display').textContent = best;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ==================== 音效系統 (Tone.js) ====================
+        function initAudio() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                    }).toDestination();
+                    synth.volume.value = -8;
+                }
+            } catch (err) {
+                console.warn('音效初始化略過:', err);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(['C5', 'E5'], '16n', now);
+                    synth.triggerAttackRelease(['G5'], '8n', now + 0.09);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(['E3', 'Eb3'], '8n', now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease(['C6', 'G5'], '4n', now + 0.3);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('A4', '32n', now);
+                }
+            } catch (err) {
+                // 忽略瀏覽器音訊限制錯誤
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? '已開啟遊戲音效' : '已靜音');
+        }
+
+        // ==================== 英文語音朗讀 (Web Speech API) ====================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('此瀏覽器不支援語音朗讀功能');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = 0.92; // 稍微放慢一點點，更適合國中生聽力
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.warn('語音播放失敗:', err);
+            }
+        }
+
+        function speakCurrentSentence(withAnswer) {
+            const q = roundQuestions[currentIndex];
+            if (!q) return;
+            let textToRead = q.sentence;
+            if (withAnswer) {
+                textToRead = buildFullSentence(q.sentence, q.answer);
+            } else {
+                textToRead = textToRead.replace(/_______/g, 'blank');
+            }
+            speakText(textToRead);
+        }
+
+        function buildFullSentence(sentence, answer) {
+            if (answer.includes('...')) {
+                const parts = answer.split('...').map(s => s.trim());
+                let idx = 0;
+                return sentence.replace(/_______/g, () => parts[idx++] || '');
+            }
+            return sentence.replace('_______', answer);
+        }
+
+        // ==================== 畫面切換 ====================
+        function showScreen(screenId) {
+            ['screen-start', 'screen-play', 'screen-result', 'screen-deck'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== screenId);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function returnToStart() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            updateBestScoreDisplay();
+            showScreen('screen-start');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            playSound('click');
+            document.querySelectorAll('.cat-card').forEach(card => {
+                const isSelected = card.dataset.cat === cat;
+                card.classList.toggle('border-sky-500', isSelected);
+                card.classList.toggle('ring-4', isSelected);
+                card.classList.toggle('ring-sky-100', isSelected);
+                card.classList.toggle('border-slate-200', !isSelected);
+            });
+        }
+
+        // ==================== 開始遊戲與答題邏輯 ====================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            initAudio();
+            playSound('click');
+
+            const pool = selectedCategory === 'all'
+                ? PHRASE_BANK
+                : PHRASE_BANK.filter(item => item.category === selectedCategory);
+
+            roundQuestions = shuffleArray(pool).slice(0, Math.min(QUESTIONS_PER_ROUND, pool.length));
+            currentIndex = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctCount = 0;
+            roundHistory = [];
+
+            showScreen('screen-play');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = roundQuestions[currentIndex];
+            const total = roundQuestions.length;
+
+            // 更新進度與分數
+            document.getElementById('play-progress-text').textContent = `第 ${currentIndex + 1} / ${total} 題`;
+            document.getElementById('play-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('play-score').textContent = score;
+
+            // 隱藏提示與回饋區
+            const hintBox = document.getElementById('q-hint-box');
+            hintBox.classList.add('hidden');
+            hintBox.textContent = `💡 ${q.hint}`;
+            document.getElementById('feedback-box').classList.add('hidden');
+
+            // 填入題目資訊
+            document.getElementById('q-emoji').textContent = q.emoji;
+            document.getElementById('q-scene').textContent = q.scene;
+            document.getElementById('q-level').textContent = q.level;
+
+            // 高亮底線空格
+            const formattedSentence = escapeHtml(q.sentence).replace(
+                /_______/g,
+                '<span class="inline-block min-w-[84px] border-b-4 border-sky-400 text-sky-600 text-center px-1 mx-0.5 font-black">?</span>'
+            );
+            document.getElementById('q-sentence').innerHTML = formattedSentence;
+
+            // 隨機打亂四個選項
+            const shuffledOptions = shuffleArray(q.options);
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = shuffledOptions.map((opt, idx) => `
+                <button
+                    onclick="handleAnswer('${escapeAttr(opt)}', this)"
+                    data-opt="${escapeAttr(opt)}"
+                    class="opt-btn game-btn-3d w-full p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 text-left flex items-center gap-3.5 transition-all"
+                >
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 font-black text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="font-extrabold text-base sm:text-lg text-slate-800">${escapeHtml(opt)}</span>
+                </button>
+            `).join('');
+
+            // 卡片彈入動畫
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-pop', 'animate-shake');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+        }
+
+        function toggleHint() {
+            const box = document.getElementById('q-hint-box');
+            box.classList.toggle('hidden');
+        }
+
+        function handleAnswer(selectedOpt, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = roundQuestions[currentIndex];
+            const isCorrect = selectedOpt === q.answer;
+            const autoSave = document.getElementById('auto-save-mistake').checked;
+
+            // 鎖定所有按鈕並上色
+            document.querySelectorAll('.opt-btn').forEach(btn => {
+                btn.disabled = true;
+                const val = btn.dataset.opt;
+                if (val === q.answer) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // 把正確答案填進題目空格中
+            const fullSentenceHtml = escapeHtml(buildFullSentence(q.sentence, q.answer)).replace(
+                escapeHtml(q.answer.includes('...') ? q.answer.split('...')[0].trim() : q.answer),
+                match => `<span class="text-emerald-600 underline decoration-emerald-400 decoration-2 underline-offset-4">${match}</span>`
+            );
+            document.getElementById('q-sentence').innerHTML = fullSentenceHtml;
+
+            // 計分與 Combo
+            if (isCorrect) {
+                correctCount++;
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                const bonus = combo >= 2 ? (combo - 1) * 20 : 0;
+                score += 100 + bonus;
+                playSound('correct');
+                updateComboBadge(true);
+            } else {
+                combo = 0;
+                playSound('wrong');
+                updateComboBadge(false);
+                const card = document.getElementById('question-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+            }
+
+            document.getElementById('play-score').textContent = score;
+
+            // 記錄本題結果
+            roundHistory.push({ ...q, isCorrect, selectedOpt });
+
+            // 顯示解析回饋區
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbMeaning = document.getElementById('feedback-meaning');
+            const fbExplain = document.getElementById('feedback-explain');
+            const mistakeArea = document.getElementById('mistake-action-area');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fbTitle.innerHTML = `<span>🎉 答對了！</span> ${combo >= 2 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">🔥 ${combo} 連擊 +${(combo - 1) * 20}</span>` : ''}`;
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fbTitle.innerHTML = `<span>💡 差一點！正確答案是「${escapeHtml(q.answer)}」</span>`;
+            }
+
+            fbMeaning.textContent = `📌 ${q.phrase} ＝ ${q.meaning}`;
+            fbExplain.textContent = q.explain;
+
+            // 處理錯題本寫入
+            if (!isCorrect && autoSave) {
+                const added = savePhraseToMistakeBook(q);
+                mistakeArea.innerHTML = `<span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-white/80 px-3 py-1.5 rounded-xl border border-rose-200">✓ ${added ? '已自動寫入首頁錯題本' : '此題已在錯題本中'}</span>`;
+            } else {
+                mistakeArea.innerHTML = `<button onclick="manualSaveMistake('${q.id}', this)" class="px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 border border-black/10 text-xs font-bold transition-colors">+ 收藏到錯題本</button>`;
+            }
+
+            // 更新「下一題 / 看成績」按鈕文字
+            const nextBtn = document.getElementById('next-q-btn');
+            nextBtn.querySelector('span').textContent = currentIndex === roundQuestions.length - 1 ? '查看成績單' : '下一題';
+        }
+
+        function updateComboBadge(show) {
+            const badge = document.getElementById('combo-badge');
+            if (show && combo >= 2) {
+                document.getElementById('combo-count').textContent = combo;
+                badge.classList.remove('hidden', 'animate-combo');
+                void badge.offsetWidth;
+                badge.classList.add('animate-combo');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            playSound('click');
+            if (currentIndex < roundQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            playSound('win');
+            const total = roundQuestions.length;
+            const accuracy = Math.round((correctCount / total) * 100);
+
+            // 更新歷史最高分
+            try {
+                const prevBest = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10);
+                if (score > prevBest) {
+                    localStorage.setItem(BEST_SCORE_KEY, String(score));
+                }
+            } catch (e) {}
+
+            // 星星與評語
+            let stars = '⭐';
+            let title = '再接再厲，越玩越順手！';
+            let sub = '答錯的片語已經幫你整理好了，翻一翻馬上就記起來囉！';
+            if (accuracy >= 90) {
+                stars = '⭐⭐⭐';
+                title = '太神啦！生活片語大師！';
+                sub = '這實力去考會考克漏字絕對穩穩拿分！';
+            } else if (accuracy >= 65) {
+                stars = '⭐⭐';
+                title = '表現超棒！離滿分只差一步！';
+                sub = '已經掌握大部分核心片語，把不熟的收進錯題本吧！';
+            }
+
+            document.getElementById('result-stars').textContent = stars;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-subtitle').textContent = sub;
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('res-combo').textContent = maxCombo;
+
+            // 渲染本局片語整理
+            const listEl = document.getElementById('result-review-list');
+            listEl.innerHTML = roundHistory.map(item => `
+                <div class="p-4 rounded-2xl border ${item.isCorrect ? 'bg-slate-50/70 border-slate-200' : 'bg-rose-50/60 border-rose-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-black ${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${item.isCorrect ? '✓' : '✗'}</span>
+                            <span class="font-black text-slate-900 text-base">${escapeHtml(item.phrase)}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${escapeHtml(item.meaning)}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(buildFullSentence(item.sentence, item.answer))}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="speakText('${escapeAttr(buildFullSentence(item.sentence, item.answer))}')" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-sky-700 text-xs font-bold transition-colors">🔊 發音</button>
+                        <button onclick="manualSaveMistake('${item.id}', this)" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 text-xs font-bold transition-colors">+ 錯題本</button>
+                    </div>
+                </div>
+            `).join('');
+
+            showScreen('screen-result');
+        }
+
+        // ==================== 片語圖鑑（翻卡複習） ====================
+        function openStudyDeck() {
+            playSound('click');
+            showScreen('screen-deck');
+            renderDeck('all');
+        }
+
+        function renderDeck(filterCat) {
+            document.querySelectorAll('.deck-filter-btn').forEach(btn => {
+                const active = btn.dataset.deck === filterCat;
+                btn.classList.toggle('bg-slate-900', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-slate-200', !active);
+            });
+
+            const items = filterCat === 'all'
+                ? PHRASE_BANK
+                : PHRASE_BANK.filter(p => p.category === filterCat);
+
+            const grid = document.getElementById('deck-grid');
+            grid.innerHTML = items.map(item => `
+                <div class="flashcard h-56 cursor-pointer perspective" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner relative w-full h-full">
+                        <!-- 正面：英文片語 -->
+                        <div class="flashcard-face absolute inset-0 rounded-3xl bg-white border-2 border-slate-200 hover:border-sky-300 p-5 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl">${item.emoji}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">${escapeHtml(item.level)}</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-black text-slate-900">${escapeHtml(item.phrase)}</div>
+                                <div class="text-xs font-bold text-sky-600 mt-1">${escapeHtml(item.scene)}</div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                                <span>點擊翻面看中文 ↻</span>
+                                <button onclick="event.stopPropagation(); speakText('${escapeAttr(item.phrase)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700">🔊 唸片語</button>
+                            </div>
+                        </div>
+
+                        <!-- 背面：中文解釋與例句 -->
+                        <div class="flashcard-face flashcard-back absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-600 to-sky-600 text-white p-5 shadow-md flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="font-black text-base text-amber-300">${escapeHtml(item.meaning)}</span>
+                                <button onclick="event.stopPropagation(); manualSaveMistake('${item.id}', this)" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold">+ 錯題本</button>
+                            </div>
+                            <p class="text-xs leading-relaxed text-sky-50 font-medium">
+                                ${escapeHtml(buildFullSentence(item.sentence, item.answer))}
+                            </p>
+                            <p class="text-[11px] text-indigo-100 border-t border-white/20 pt-2 line-clamp-2">
+                                💡 ${escapeHtml(item.explain)}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 與首頁錯題本同步 ====================
+        function savePhraseToMistakeBook(item) {
+            try {
+                const list = JSON.parse(localStorage.getItem(MISTAKE_STORAGE_KEY) || '[]');
+                const questionTitle = `${item.phrase}（${item.scene}）`;
+
+                // 避免重複加入相同片語
+                const exists = list.some(m => m.subject === '英文力' && m.question.includes(item.phrase));
+                if (exists) return false;
+
+                list.unshift({
+                    id: Date.now(),
+                    subject: '英文力',
+                    question: `${questionTitle}：${item.sentence}`,
+                    answer: `${item.answer}（${item.meaning}）`,
+                    note: item.explain,
+                    mastered: false,
+                    date: new Date().toLocaleDateString('zh-TW')
+                });
+                localStorage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(list));
+                return true;
+            } catch (err) {
+                console.error('寫入錯題本失敗:', err);
+                return false;
+            }
+        }
+
+        function manualSaveMistake(phraseId, btnEl) {
+            const item = PHRASE_BANK.find(p => p.id === phraseId);
+            if (!item) return;
+            const added = savePhraseToMistakeBook(item);
+            if (btnEl) {
+                btnEl.textContent = added ? '✓ 已加入' : '✓ 已在錯題本';
+                btnEl.disabled = true;
+            }
+            showToast(added ? `已將「${item.phrase}」存入首頁錯題本！` : `「${item.phrase}」已經在錯題本裡囉！`);
+        }
+
+        // ==================== 鍵盤快捷鍵 ====================
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                if (document.getElementById('screen-play').classList.contains('hidden')) return;
+
+                if (!isAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+                    const btns = document.querySelectorAll('#options-grid .opt-btn');
+                    const target = btns[parseInt(e.key, 10) - 1];
+                    if (target) target.click();
+                } else if (isAnswered && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+            });
+        }
+
+        // ==================== 工具函式 ====================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
